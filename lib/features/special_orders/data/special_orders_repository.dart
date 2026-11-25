@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:ecommerce/core/constants/api_endpoints.dart';
 import '../models/confirmed_special_order_model.dart';
@@ -13,12 +14,8 @@ class SpecialOrdersRepository {
   Future<PaginatedSpecialOrdersModel<SpecialOrderRequestModel>> getMyRequests({
     int page = 1,
     int limit = 20,
-    String? status,
   }) async {
     final queryParams = <String, dynamic>{'page': page, 'limit': limit};
-    if (status != null && status.isNotEmpty && status.toUpperCase() != 'ALL') {
-      queryParams['status'] = status.toUpperCase();
-    }
 
     final response = await _dio.get(
       ApiEndpoints.specialOrdersMy,
@@ -55,16 +52,84 @@ class SpecialOrdersRepository {
     return SpecialOrderRequestModel.fromJson(data);
   }
 
+  /// Submit a new special order request
+  Future<SpecialOrderRequestModel> createRequest({
+    required String idempotencyKey,
+    required Map<String, dynamic> requestJson,
+    List<MapEntry<String, MultipartFile>>? files,
+  }) async {
+    dynamic bodyData;
+    final headers = <String, dynamic>{
+      'Idempotency-Key': idempotencyKey,
+    };
+
+    if (files != null && files.isNotEmpty) {
+      final formDataMap = <String, dynamic>{
+        'request': jsonEncode(requestJson),
+      };
+
+      final formData = FormData.fromMap(formDataMap);
+      for (final entry in files) {
+        formData.files.add(entry);
+      }
+      bodyData = formData;
+    } else {
+      bodyData = requestJson;
+    }
+
+    final response = await _dio.post(
+      ApiEndpoints.specialOrdersMy,
+      data: bodyData,
+      options: Options(headers: headers),
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>? ?? {};
+    return SpecialOrderRequestModel.fromJson(data);
+  }
+
+  /// Edit / resubmit an existing special order request
+  Future<SpecialOrderRequestModel> editRequest({
+    required String requestId,
+    String? idempotencyKey,
+    required Map<String, dynamic> requestJson,
+    List<MapEntry<String, MultipartFile>>? files,
+  }) async {
+    dynamic bodyData;
+    final headers = <String, dynamic>{};
+    if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
+      headers['Idempotency-Key'] = idempotencyKey;
+    }
+
+    if (files != null && files.isNotEmpty) {
+      final formDataMap = <String, dynamic>{
+        'request': jsonEncode(requestJson),
+      };
+
+      final formData = FormData.fromMap(formDataMap);
+      for (final entry in files) {
+        formData.files.add(entry);
+      }
+      bodyData = formData;
+    } else {
+      bodyData = requestJson;
+    }
+
+    final response = await _dio.patch(
+      ApiEndpoints.specialOrderMyById(requestId),
+      data: bodyData,
+      options: Options(headers: headers),
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>? ?? {};
+    return SpecialOrderRequestModel.fromJson(data);
+  }
+
   /// Fetch paginated confirmed customer special orders
   Future<PaginatedSpecialOrdersModel<ConfirmedSpecialOrderModel>> getMyConfirmedOrders({
     int page = 1,
     int limit = 20,
-    String? status,
   }) async {
     final queryParams = <String, dynamic>{'page': page, 'limit': limit};
-    if (status != null && status.isNotEmpty && status.toUpperCase() != 'ALL') {
-      queryParams['status'] = status.toUpperCase();
-    }
 
     final response = await _dio.get(
       ApiEndpoints.specialOrdersMyOrders,

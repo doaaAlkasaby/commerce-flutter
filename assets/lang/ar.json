@@ -415,5 +415,6 @@
   "request_number": "طلب #{number}",
   "specifications": "المواصفات",
   "rejection_reason": "سبب الرفض",
+  "s_orders": "طلب خاص",
   "submissions_disabled_notice": "تقديم الطلبات الجديدة متوقف حالياً من قِبل المتجر. يمكنك الاطلاع على طلباتك السابقة أدناه."
 }

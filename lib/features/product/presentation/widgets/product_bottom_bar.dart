@@ -8,6 +8,8 @@ import 'package:ecommerce/core/theme/text_theme_extension.dart';
 import 'package:ecommerce/core/utils/responsive_utils.dart';
 import 'package:ecommerce/core/widgets/app_button.dart';
 import 'package:ecommerce/features/home/models/home_response_model.dart';
+import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_availability_provider.dart';
+import 'package:ecommerce/features/special_orders/presentation/screens/special_order_create_screen.dart';
 
 class ProductBottomBarWidget extends ConsumerWidget {
   final ProductModel product;
@@ -32,6 +34,8 @@ class ProductBottomBarWidget extends ConsumerWidget {
     final currentLang = ref.watch(languageProvider);
     final localizationAsync = ref.watch(appLocalizationLoaderProvider);
     final strings = AppStrings(localizationAsync.value ?? {}, currentLang);
+
+    final isSpecialOrdersAvailable = ref.watch(specialOrdersAvailabilityProvider);
 
     return Positioned(
       bottom: 0,
@@ -72,20 +76,37 @@ class ProductBottomBarWidget extends ConsumerWidget {
                     price: formattedTotalPrice,
                     currency: "",
                     isLarge: true,
-                    // style: context.textTheme.primaryDisplayMedium,
                   ),
                 ],
               ),
             ),
             SizedBox(width: 20.w(context)),
             Expanded(
-              child: AppButton(
-                text: strings.addToCartBtn,
-                height: 45.h(context),
-                onPressed: isEnabled ? onAddToCartPressed : null,
-                svg: AppAssets.cartAddSvg,
-                textColor: Colors.white,
-              ),
+              child: (!isEnabled && isSpecialOrdersAvailable)
+                  ? AppButton(
+                      text: currentLang == AppLanguage.ar
+                          ? 'اطلب توفير المنتج'
+                          : 'Request Special Order',
+                      height: 45.h(context),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SpecialOrderCreateScreen(
+                              prefilledProductName: product.name,
+                              prefilledProductId: product.id,
+                            ),
+                          ),
+                        );
+                      },
+                      textColor: Colors.white,
+                    )
+                  : AppButton(
+                      text: strings.addToCartBtn,
+                      height: 45.h(context),
+                      onPressed: isEnabled ? onAddToCartPressed : null,
+                      svg: AppAssets.cartAddSvg,
+                      textColor: Colors.white,
+                    ),
             ),
           ],
         ),

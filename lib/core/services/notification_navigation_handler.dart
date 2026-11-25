@@ -20,11 +20,31 @@ class NotificationNavigationHandler {
     return null;
   }
 
+  static bool isSpecialOrdersNotification(Map<String, dynamic> data) {
+    final type =
+        (data['type'] ?? data['eventType'] ?? '').toString().toUpperCase();
+    if (type.startsWith('SPECIAL_ORDER') || type.startsWith('SPECIAL_REQUEST')) {
+      return true;
+    }
+    if (data.containsKey('requestId') ||
+        data.containsKey('request_id') ||
+        data.containsKey('specialOrderId') ||
+        data.containsKey('special_order_id')) {
+      return true;
+    }
+    return false;
+  }
+
   static bool processNotificationTap(
     Map<String, dynamic> data, {
     required String? authToken,
     BuildContext? context,
   }) {
+    if (isSpecialOrdersNotification(data)) {
+      // Guard: Do not route Special Orders events into regular OrderDetailsScreen.
+      return false;
+    }
+
     final orderId = extractOrderId(data);
     final notificationId =
         data['notificationId']?.toString() ?? data['id']?.toString() ?? orderId;

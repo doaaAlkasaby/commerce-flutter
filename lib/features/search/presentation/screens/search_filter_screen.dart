@@ -9,6 +9,8 @@ import 'package:ecommerce/core/widgets/app_error_widget.dart';
 import 'package:ecommerce/core/widgets/app_text_field.dart';
 import 'package:ecommerce/features/categories/presentation/providers/categories_provider.dart';
 import 'package:ecommerce/features/search/presentation/providers/search_provider.dart';
+import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_availability_provider.dart';
+import 'package:ecommerce/features/special_orders/presentation/screens/special_order_create_screen.dart';
 import '../widgets/search_filter_bottom_sheet.dart';
 import '../widgets/search_product_grid.dart';
 
@@ -169,6 +171,41 @@ class _SearchFilterScreenState extends ConsumerState<SearchFilterScreen> {
                     subtitle: strings.tryAdjusting,
                     icon: Icons.search_off,
                   ),
+                  if (ref.watch(specialOrdersAvailabilityProvider) &&
+                      _searchController.text.trim().isNotEmpty) ...[
+                    SizedBox(height: 16.h(context)),
+                    Center(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20.w(context),
+                            vertical: 12.h(context),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.w(context)),
+                          ),
+                        ),
+                        icon: const Icon(Icons.assignment_outlined),
+                        label: Text(
+                          currentLang == AppLanguage.ar
+                              ? 'اطلب توفير هذا المنتج'
+                              : 'Request Product via Special Orders',
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => SpecialOrderCreateScreen(
+                                prefilledProductName:
+                                    _searchController.text.trim(),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ],
               ),
             );

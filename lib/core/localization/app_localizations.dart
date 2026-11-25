@@ -701,4 +701,6 @@ class AppStrings {
   String get exitAppDesc => get('exit_app_desc');
   String get continueShopping => get('continue_shopping');
   String get exitAppBtn => get('exit_app_btn');
+  String get sOrders => get('s_orders');
+
 }

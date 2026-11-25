@@ -9,6 +9,60 @@ part of 'special_orders_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(SpecialOrdersScopeNotifier)
+final specialOrdersScopeProvider = SpecialOrdersScopeNotifierProvider._();
+
+final class SpecialOrdersScopeNotifierProvider
+    extends $NotifierProvider<SpecialOrdersScopeNotifier, SpecialOrdersScope?> {
+  SpecialOrdersScopeNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'specialOrdersScopeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialOrdersScopeNotifierHash();
+
+  @$internal
+  @override
+  SpecialOrdersScopeNotifier create() => SpecialOrdersScopeNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SpecialOrdersScope? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SpecialOrdersScope?>(value),
+    );
+  }
+}
+
+String _$specialOrdersScopeNotifierHash() =>
+    r'e55a8ca5548311e3a92aa16126db27e750fd08a9';
+
+abstract class _$SpecialOrdersScopeNotifier
+    extends $Notifier<SpecialOrdersScope?> {
+  SpecialOrdersScope? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SpecialOrdersScope?, SpecialOrdersScope?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SpecialOrdersScope?, SpecialOrdersScope?>,
+              SpecialOrdersScope?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(specialOrdersRepository)
 final specialOrdersRepositoryProvider = SpecialOrdersRepositoryProvider._();
 
@@ -57,6 +111,54 @@ final class SpecialOrdersRepositoryProvider
 String _$specialOrdersRepositoryHash() =>
     r'66a02fc60caf03aa518a7f61e55a7922bf88a1e0';
 
+@ProviderFor(specialOrdersDraftStorage)
+final specialOrdersDraftStorageProvider = SpecialOrdersDraftStorageProvider._();
+
+final class SpecialOrdersDraftStorageProvider
+    extends
+        $FunctionalProvider<
+          SpecialOrdersDraftStorage,
+          SpecialOrdersDraftStorage,
+          SpecialOrdersDraftStorage
+        >
+    with $Provider<SpecialOrdersDraftStorage> {
+  SpecialOrdersDraftStorageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'specialOrdersDraftStorageProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialOrdersDraftStorageHash();
+
+  @$internal
+  @override
+  $ProviderElement<SpecialOrdersDraftStorage> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SpecialOrdersDraftStorage create(Ref ref) {
+    return specialOrdersDraftStorage(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SpecialOrdersDraftStorage value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SpecialOrdersDraftStorage>(value),
+    );
+  }
+}
+
+String _$specialOrdersDraftStorageHash() =>
+    r'aedef6a801bf4d4831ffb909216ba187e3576773';
+
 @ProviderFor(MySpecialOrdersRequestsController)
 final mySpecialOrdersRequestsControllerProvider =
     MySpecialOrdersRequestsControllerProvider._();
@@ -89,7 +191,7 @@ final class MySpecialOrdersRequestsControllerProvider
 }
 
 String _$mySpecialOrdersRequestsControllerHash() =>
-    r'1e9df6ef74a4fa0f1b12569226ceb6f0d57eb514';
+    r'7221455ee8f30994600b5f18f339bc600d36e84d';
 
 abstract class _$MySpecialOrdersRequestsController
     extends $AsyncNotifier<PaginatedRequestsState> {
@@ -147,7 +249,7 @@ final class MyConfirmedSpecialOrdersControllerProvider
 }
 
 String _$myConfirmedSpecialOrdersControllerHash() =>
-    r'58f3195fe7710d4bf28fcd569d06c354ca82b49a';
+    r'038ea606de3cb87e7c9bd5f0308843cc0b6919a0';
 
 abstract class _$MyConfirmedSpecialOrdersController
     extends $AsyncNotifier<PaginatedConfirmedOrdersState> {
@@ -235,7 +337,7 @@ final class SpecialOrderRequestDetailProvider
 }
 
 String _$specialOrderRequestDetailHash() =>
-    r'd1e480be99eac75805c8544d250a0e6ad6d10ea3';
+    r'f09e10dbfae50943ef8255fbbce39d91a4ac197f';
 
 final class SpecialOrderRequestDetailFamily extends $Family
     with
@@ -316,7 +418,7 @@ final class ConfirmedSpecialOrderDetailProvider
 }
 
 String _$confirmedSpecialOrderDetailHash() =>
-    r'6674ecb773ef07c5f5196e62781a46eb2fe2e9ad';
+    r'8dab008b5fc8ee840359a2ebbeac5663ffa6d3ad';
 
 final class ConfirmedSpecialOrderDetailFamily extends $Family
     with
@@ -338,4 +440,91 @@ final class ConfirmedSpecialOrderDetailFamily extends $Family
 
   @override
   String toString() => r'confirmedSpecialOrderDetailProvider';
+}
+
+@ProviderFor(confirmedSpecialOrderForRequest)
+final confirmedSpecialOrderForRequestProvider =
+    ConfirmedSpecialOrderForRequestFamily._();
+
+final class ConfirmedSpecialOrderForRequestProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ConfirmedSpecialOrderModel?>,
+          ConfirmedSpecialOrderModel?,
+          FutureOr<ConfirmedSpecialOrderModel?>
+        >
+    with
+        $FutureModifier<ConfirmedSpecialOrderModel?>,
+        $FutureProvider<ConfirmedSpecialOrderModel?> {
+  ConfirmedSpecialOrderForRequestProvider._({
+    required ConfirmedSpecialOrderForRequestFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'confirmedSpecialOrderForRequestProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$confirmedSpecialOrderForRequestHash();
+
+  @override
+  String toString() {
+    return r'confirmedSpecialOrderForRequestProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ConfirmedSpecialOrderModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ConfirmedSpecialOrderModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return confirmedSpecialOrderForRequest(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ConfirmedSpecialOrderForRequestProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$confirmedSpecialOrderForRequestHash() =>
+    r'5ec1343cfd50611c7328c8c656f40e9a1a6a73b9';
+
+final class ConfirmedSpecialOrderForRequestFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<ConfirmedSpecialOrderModel?>,
+          String
+        > {
+  ConfirmedSpecialOrderForRequestFamily._()
+    : super(
+        retry: null,
+        name: r'confirmedSpecialOrderForRequestProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ConfirmedSpecialOrderForRequestProvider call(String requestId) =>
+      ConfirmedSpecialOrderForRequestProvider._(
+        argument: requestId,
+        from: this,
+      );
+
+  @override
+  String toString() => r'confirmedSpecialOrderForRequestProvider';
 }

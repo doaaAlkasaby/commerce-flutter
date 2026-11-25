@@ -14,6 +14,7 @@ import 'package:ecommerce/features/storefront/presentation/providers/storefront_
 import '../providers/special_orders_availability_provider.dart';
 import '../providers/special_orders_provider.dart';
 import 'confirmed_special_order_detail_screen.dart';
+import 'special_order_create_screen.dart';
 import 'special_order_request_detail_screen.dart';
 
 class SpecialOrdersListScreen extends ConsumerStatefulWidget {
@@ -123,6 +124,34 @@ class _SpecialOrdersListScreenState
                       style: context.textTheme.displayLarge,
                     ),
                   ),
+                  if (isSubmissionEnabled)
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20.w(context)),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w(context),
+                          vertical: 6.h(context),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: Text(
+                        strings.requestAProduct,
+                        style: context.textTheme.whiteBodySmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SpecialOrderCreateScreen(),
+                          ),
+                        );
+                      },
+                    ),
                 ],
               ),
             ),

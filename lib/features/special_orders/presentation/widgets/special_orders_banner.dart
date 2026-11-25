@@ -4,8 +4,8 @@ import 'package:ecommerce/core/constants/app_colors.dart';
 import 'package:ecommerce/core/localization/app_localizations.dart';
 import 'package:ecommerce/core/theme/text_theme_extension.dart';
 import 'package:ecommerce/core/utils/responsive_utils.dart';
-import 'package:ecommerce/features/main_shell_screen.dart';
 import '../providers/special_orders_availability_provider.dart';
+import '../screens/special_order_create_screen.dart';
 
 enum SpecialOrdersBannerContext { home, categories, cart, orders }
 
@@ -61,9 +61,11 @@ class SpecialOrdersBanner extends ConsumerWidget {
     return InkWell(
       onTap: () {
         if (!isAvailable) return;
-        ref
-            .read(navigationIndexProvider.notifier)
-            .setIndex(MainShellDestination.specialOrders);
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SpecialOrderCreateScreen(),
+          ),
+        );
       },
       borderRadius: BorderRadius.circular(16.w(context)),
       child: Container(

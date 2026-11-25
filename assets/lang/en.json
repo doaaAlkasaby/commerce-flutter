@@ -429,5 +429,6 @@
   "request_number": "Request #{number}",
   "specifications": "Specifications",
   "rejection_reason": "Rejection Reason",
+  "s_orders": "S-Orders",
   "submissions_disabled_notice": "New product submissions are currently disabled by the store. You can still view your previous orders below."
 }

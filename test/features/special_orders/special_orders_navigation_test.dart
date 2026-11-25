@@ -15,6 +15,7 @@ import 'package:ecommerce/features/notifications/presentation/providers/notifica
 import 'package:ecommerce/features/orders/presentation/providers/orders_provider.dart';
 import 'package:ecommerce/features/settings/presentation/screens/settings_screen.dart';
 import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_availability_provider.dart';
+import 'package:ecommerce/features/special_orders/presentation/screens/special_order_create_screen.dart';
 import 'package:ecommerce/features/special_orders/presentation/screens/special_orders_list_screen.dart';
 import 'package:ecommerce/features/special_orders/presentation/widgets/special_orders_banner.dart';
 import 'package:ecommerce/features/storefront/models/storefront_model.dart';
@@ -135,7 +136,7 @@ void main() {
       await tester.tap(find.text('Can\'t find a product?'));
       await tester.pumpAndSettle();
 
-      expect(container.read(navigationIndexProvider), MainShellDestination.specialOrders);
+      expect(find.byType(SpecialOrderCreateScreen), findsOneWidget);
     });
   });
 

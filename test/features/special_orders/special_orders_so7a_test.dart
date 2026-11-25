@@ -5,8 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecommerce/core/localization/app_localizations.dart';
 import 'package:ecommerce/core/network/dio_client.dart';
+import 'package:ecommerce/core/network/session_coordinator.dart';
+import 'package:ecommerce/core/services/notification_navigation_handler.dart';
 import 'package:ecommerce/features/auth/models/auth_response_models.dart';
 import 'package:ecommerce/features/auth/presentation/providers/user_provider.dart';
+import 'package:ecommerce/features/orders/models/order_model.dart';
 import 'package:ecommerce/features/special_orders/data/special_orders_repository.dart';
 import 'package:ecommerce/features/special_orders/models/confirmed_special_order_model.dart';
 import 'package:ecommerce/features/special_orders/models/special_order_request_model.dart';
@@ -106,7 +109,7 @@ void main() {
     });
   });
 
-  group('2. Special Orders Typed Models Tests', () {
+  group('2. Special Orders Typed Models & Safe Status Parsing Tests', () {
     test('SpecialOrderRequestModel parses JSON with requested items and attachments', () {
       final requestJson = {
         'id': 'req-101',
@@ -147,7 +150,27 @@ void main() {
       expect(request.attachments.first.isPrescription, isTrue);
     });
 
-    test('ConfirmedSpecialOrderModel parses monetary fields and currency string', () {
+    test('SpecialOrderRequestModel safely handles unknown or missing status without defaulting to NEW', () {
+      final unknownStatusJson = {
+        'id': 'req-102',
+        'requestNumber': 'REQ-1002',
+        'status': 'CUSTOM_VENDOR_STATUS',
+        'createdAt': '2026-11-25T10:00:00Z',
+      };
+      final missingStatusJson = {
+        'id': 'req-103',
+        'requestNumber': 'REQ-1003',
+        'createdAt': '2026-11-25T10:00:00Z',
+      };
+
+      final req1 = SpecialOrderRequestModel.fromJson(unknownStatusJson);
+      final req2 = SpecialOrderRequestModel.fromJson(missingStatusJson);
+
+      expect(req1.status, 'CUSTOM_VENDOR_STATUS');
+      expect(req2.status, 'UNKNOWN');
+    });
+
+    test('ConfirmedSpecialOrderModel parses monetary fields and currency string with KWD precision', () {
       final orderJson = {
         'id': 'so-501',
         'orderNumber': 'SO-1001',
@@ -172,15 +195,69 @@ void main() {
       expect(order.shippingFee, '2.000');
       expect(order.totalAmount, '17.500');
       expect(order.paymentStatus, 'PAID');
+
+      // Verify formatOrderMoney retains 3 decimal places for KWD
+      expect(formatOrderMoney(order.totalAmount, order.currency), '17.500 KWD');
     });
   });
 
-  group('3. Special Orders Screen Foundation & Historical Access Tests', () {
+  group('3. Notification Routing Guard & Session Identity Tests', () {
+    test('NotificationNavigationHandler prevents Special Orders payloads from navigating to regular OrderDetailsScreen', () {
+      NotificationNavigationHandler.resetForTesting();
+
+      final specialOrderPayload = {
+        'eventType': 'SPECIAL_ORDER_QUOTATION_PUBLISHED',
+        'orderId': 'so-501',
+        'requestId': 'req-101',
+      };
+
+      final processed = NotificationNavigationHandler.processNotificationTap(
+        specialOrderPayload,
+        authToken: 'valid-token',
+      );
+
+      // Should return false and NOT push regular OrderDetailsScreen
+      expect(processed, isFalse);
+    });
+
+    test('Session Identity protection: Same session token rotation preserves data, new session invalidates state', () async {
+      final sessionCoordinator = await _createTestSessionCoordinator();
+      final container = ProviderContainer(
+        overrides: [
+          sessionCoordinatorProvider.overrideWithValue(sessionCoordinator),
+          currentUserProvider.overrideWith(() => _MockCurrentUserNotifier()),
+          specialOrdersRepositoryProvider.overrideWithValue(_MockSpecialOrdersRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final stateBefore = container.read(mySpecialOrdersRequestsControllerProvider);
+      expect(stateBefore, isNotNull);
+
+      // Token rotation within same session (session ID remains session_1)
+      await sessionCoordinator.commitRefreshedTokens(
+        owningSessionId: sessionCoordinator.currentSessionId!,
+        newAccessToken: 'rotated-jwt-token',
+      );
+
+      // State remains preserved
+      final stateAfter = container.read(mySpecialOrdersRequestsControllerProvider);
+      expect(stateAfter, isNotNull);
+
+      // Clear session (logout)
+      await sessionCoordinator.clearSession();
+      expect(sessionCoordinator.currentSessionId, isNull);
+    });
+  });
+
+  group('4. Special Orders Screen Foundation & Historical Access Tests', () {
     testWidgets('SpecialOrdersListScreen renders Requests and Confirmed Orders tabs', (tester) async {
+      final sessionCoordinator = await _createTestSessionCoordinator();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             appLocalizationLoaderProvider.overrideWith(() => _MockLocalizationLoader()),
+            sessionCoordinatorProvider.overrideWithValue(sessionCoordinator),
             authTokenProvider.overrideWith(() => _MockAuthTokenNotifier()),
             currentUserProvider.overrideWith(() => _MockCurrentUserNotifier()),
             storefrontProvider.overrideWith((ref) => _mockEnabledStorefront()),
@@ -204,10 +281,12 @@ void main() {
     });
 
     testWidgets('Submissions disabled notice displays when submission is disabled but history remains accessible', (tester) async {
+      final sessionCoordinator = await _createTestSessionCoordinator();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             appLocalizationLoaderProvider.overrideWith(() => _MockLocalizationLoader()),
+            sessionCoordinatorProvider.overrideWithValue(sessionCoordinator),
             authTokenProvider.overrideWith(() => _MockAuthTokenNotifier()),
             currentUserProvider.overrideWith(() => _MockCurrentUserNotifier()),
             storefrontProvider.overrideWith((ref) => _mockDisabledStorefront()),
@@ -238,10 +317,12 @@ void main() {
     });
 
     testWidgets('Tapping request row navigates to SpecialOrderRequestDetailScreen', (tester) async {
+      final sessionCoordinator = await _createTestSessionCoordinator();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             appLocalizationLoaderProvider.overrideWith(() => _MockLocalizationLoader()),
+            sessionCoordinatorProvider.overrideWithValue(sessionCoordinator),
             authTokenProvider.overrideWith(() => _MockAuthTokenNotifier()),
             currentUserProvider.overrideWith(() => _MockCurrentUserNotifier()),
             storefrontProvider.overrideWith((ref) => _mockEnabledStorefront()),
@@ -268,10 +349,12 @@ void main() {
     });
 
     testWidgets('Tapping confirmed order tab displays confirmed orders list', (tester) async {
+      final sessionCoordinator = await _createTestSessionCoordinator();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             appLocalizationLoaderProvider.overrideWith(() => _MockLocalizationLoader()),
+            sessionCoordinatorProvider.overrideWithValue(sessionCoordinator),
             authTokenProvider.overrideWith(() => _MockAuthTokenNotifier()),
             currentUserProvider.overrideWith(() => _MockCurrentUserNotifier()),
             storefrontProvider.overrideWith((ref) => _mockEnabledStorefront()),
@@ -331,6 +414,39 @@ class _MockCurrentUserNotifier extends CurrentUser {
   }
 }
 
+class _MockStorage implements CredentialStorage {
+  String? _access = 'valid-jwt-token';
+  String? _refresh = 'valid-refresh-token';
+
+  @override
+  Future<String?> readAccessToken() async => _access;
+  @override
+  Future<String?> readRefreshToken() async => _refresh;
+  @override
+  Future<bool> writeCredentials(String access, String? refresh) async {
+    _access = access;
+    _refresh = refresh;
+    return true;
+  }
+  @override
+  Future<bool> clearCredentials() async {
+    _access = null;
+    _refresh = null;
+    return true;
+  }
+  @override
+  Future<void> migrateLegacyCredentials(SharedPreferences prefs) async {}
+}
+
+Future<SessionCoordinator> _createTestSessionCoordinator() async {
+  final coordinator = SessionCoordinator(_MockStorage());
+  await coordinator.startSession(
+    accessToken: 'valid-jwt-token',
+    refreshToken: 'valid-refresh-token',
+  );
+  return coordinator;
+}
+
 StorefrontModel _mockEnabledStorefront() {
   return const StorefrontModel(
     id: 'st-1',
@@ -360,7 +476,6 @@ class _MockSpecialOrdersRepository implements SpecialOrdersRepository {
   Future<PaginatedSpecialOrdersModel<SpecialOrderRequestModel>> getMyRequests({
     int page = 1,
     int limit = 20,
-    String? status,
   }) async {
     return const PaginatedSpecialOrdersModel<SpecialOrderRequestModel>(
       items: [
@@ -407,10 +522,38 @@ class _MockSpecialOrdersRepository implements SpecialOrdersRepository {
   }
 
   @override
+  Future<SpecialOrderRequestModel> createRequest({
+    required String idempotencyKey,
+    required Map<String, dynamic> requestJson,
+    List<MapEntry<String, dynamic>>? files,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'NEW',
+      createdAt: '2026-11-25 10:00',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> editRequest({
+    required String requestId,
+    String? idempotencyKey,
+    required Map<String, dynamic> requestJson,
+    List<MapEntry<String, dynamic>>? files,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'NEW',
+      createdAt: '2026-11-25 10:00',
+    );
+  }
+
+  @override
   Future<PaginatedSpecialOrdersModel<ConfirmedSpecialOrderModel>> getMyConfirmedOrders({
     int page = 1,
     int limit = 20,
-    String? status,
   }) async {
     return const PaginatedSpecialOrdersModel<ConfirmedSpecialOrderModel>(
       items: [

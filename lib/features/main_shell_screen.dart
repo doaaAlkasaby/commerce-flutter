@@ -376,13 +376,13 @@ class MainShellScreen extends ConsumerWidget {
                   ),
                   if (isSpecialOrdersEnabled)
                     BottomNavigationBarItem(
-                      icon: _buildSvgIcon(AppAssets.orderSVG, unselectedColor, size: 14),
+                      icon: _buildSvgIcon(AppAssets.ordersSvg, unselectedColor, size: 14),
                       activeIcon: _buildSvgIcon(
-                        AppAssets.orderSVG,
+                        AppAssets.ordersSvg,
                         selectedColor,
                         size: 14,
                       ),
-                      label: strings.specialOrders,
+                      label: strings.sOrders,
                     ),
                 ],
               ),

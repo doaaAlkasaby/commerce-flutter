@@ -102,13 +102,27 @@ class SpecialOrderRequestModel {
     final finalOrder = json['finalOrder'] as Map<String, dynamic>?;
     final finalOrderIdStr = json['finalOrderId']?.toString() ?? finalOrder?['id']?.toString();
 
+    final rawStatus = json['status']?.toString().trim().toUpperCase();
+    const knownStatuses = {
+      'NEW',
+      'UNDER_REVIEW',
+      'QUOTED',
+      'ACCEPTED',
+      'REJECTED',
+      'CANCELLED',
+      'ORDER_CREATED',
+    };
+    final parsedStatus = (rawStatus != null && rawStatus.isNotEmpty)
+        ? (knownStatuses.contains(rawStatus) ? rawStatus : rawStatus)
+        : 'UNKNOWN';
+
     return SpecialOrderRequestModel(
       id: json['id']?.toString() ?? '',
       requestNumber:
           json['requestNumber']?.toString() ??
           json['number']?.toString() ??
           'REQ',
-      status: json['status']?.toString() ?? 'NEW',
+      status: parsedStatus,
       contactPhone: json['contactPhone']?.toString(),
       notes: json['notes']?.toString(),
       rejectionReason: json['rejectionReason']?.toString(),

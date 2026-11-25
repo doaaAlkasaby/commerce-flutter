@@ -14,7 +14,11 @@ part 'dio_client.g.dart';
 
 @Riverpod(keepAlive: true)
 SessionCoordinator sessionCoordinator(Ref ref) {
-  return SessionCoordinator(SecureCredentialStorage(), sharedPreferences);
+  final coordinator =
+      SessionCoordinator(SecureCredentialStorage(), sharedPreferences);
+  coordinator.addListener(ref.notifyListeners);
+  ref.onDispose(coordinator.dispose);
+  return coordinator;
 }
 
 @Riverpod(keepAlive: true)
@@ -26,11 +30,7 @@ class AuthTokenNotifier extends _$AuthTokenNotifier {
     if (active != null && active.isNotEmpty) {
       return active;
     }
-    try {
-      return state;
-    } catch (_) {
-      return null;
-    }
+    return null;
   }
 
   Future<void> setToken(String? token, {String? refreshToken}) async {
@@ -191,12 +191,7 @@ Future<String?> _performTokenRefresh(
     throw const FormatException('Invalid refresh response payload');
   } catch (e) {
     if (_isPermanentRefreshFailure(e)) {
-      final clearedActiveSession = await coordinator.handleRefreshFailure(
-        owningSessionId,
-      );
-      if (clearedActiveSession && coordinator.currentSessionId == null) {
-        await ref.read(authTokenProvider.notifier).setToken(null);
-      }
+      await coordinator.handleRefreshFailure(owningSessionId);
     }
     rethrow;
   } finally {

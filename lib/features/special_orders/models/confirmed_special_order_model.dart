@@ -7,6 +7,13 @@ String _validateDecimal(dynamic raw, String fieldName) {
   return str;
 }
 
+String _parseStatus(dynamic raw, Set<String> knownValues, String fallback) {
+  if (raw == null) return fallback;
+  final str = raw.toString().trim().toUpperCase();
+  if (str.isEmpty) return fallback;
+  return knownValues.contains(str) ? str : str;
+}
+
 class ConfirmedSpecialOrderModel {
   final String id;
   final String orderNumber;
@@ -39,6 +46,28 @@ class ConfirmedSpecialOrderModel {
   });
 
   factory ConfirmedSpecialOrderModel.fromJson(Map<String, dynamic> json) {
+    const knownOrderStatuses = {
+      'PENDING',
+      'CONFIRMED',
+      'PROCESSING',
+      'SHIPPED',
+      'DELIVERED',
+      'COMPLETED',
+      'CANCELLED',
+    };
+    const knownPaymentStatuses = {
+      'UNPAID',
+      'PARTIALLY_PAID',
+      'PAID',
+      'REFUNDED',
+      'FAILED',
+    };
+    const knownFulfillmentStatuses = {
+      'NOT_FULFILLED',
+      'PARTIALLY_FULFILLED',
+      'FULFILLED',
+    };
+
     return ConfirmedSpecialOrderModel(
       id: json['id']?.toString() ?? '',
       orderNumber:
@@ -46,9 +75,9 @@ class ConfirmedSpecialOrderModel {
           json['number']?.toString() ??
           'SO',
       requestId: json['requestId']?.toString() ?? '',
-      status: json['status']?.toString() ?? 'PENDING',
-      paymentStatus: json['paymentStatus']?.toString() ?? 'UNPAID',
-      fulfillmentStatus: json['fulfillmentStatus']?.toString() ?? 'NOT_FULFILLED',
+      status: _parseStatus(json['status'], knownOrderStatuses, 'UNKNOWN'),
+      paymentStatus: _parseStatus(json['paymentStatus'], knownPaymentStatuses, 'UNKNOWN'),
+      fulfillmentStatus: _parseStatus(json['fulfillmentStatus'], knownFulfillmentStatuses, 'UNKNOWN'),
       currency: json['currency']?.toString() ?? 'KWD',
       subtotal: _validateDecimal(json['subtotal'] ?? json['subtotalAmount'], 'subtotal'),
       shippingFee: _validateDecimal(json['shippingFee'] ?? json['shippingAmount'], 'shippingFee'),

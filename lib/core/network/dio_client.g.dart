@@ -55,7 +55,7 @@ final class SessionCoordinatorProvider
 }
 
 String _$sessionCoordinatorHash() =>
-    r'94c419cea5a5ad40bb7c3678aaf1cde8ec998ffc';
+    r'52984a85e6e61c16a94380e708ffdd7b931b7aa5';
 
 @ProviderFor(AuthTokenNotifier)
 final authTokenProvider = AuthTokenNotifierProvider._();
@@ -89,7 +89,7 @@ final class AuthTokenNotifierProvider
   }
 }
 
-String _$authTokenNotifierHash() => r'5c36665d6ce814812045bf52eb3e3ee1569013f8';
+String _$authTokenNotifierHash() => r'036c80db128fbd5f447d1606d282f6a034e30878';
 
 abstract class _$AuthTokenNotifier extends $Notifier<String?> {
   String? build();

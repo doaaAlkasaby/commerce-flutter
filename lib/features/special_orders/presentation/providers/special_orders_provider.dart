@@ -1,17 +1,100 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ecommerce/core/config/tenant_config.dart';
 import 'package:ecommerce/core/network/dio_client.dart';
 import 'package:ecommerce/features/auth/presentation/providers/user_provider.dart';
+import 'package:ecommerce/main.dart';
+import '../../data/special_orders_draft_storage.dart';
 import '../../data/special_orders_repository.dart';
 import '../../models/confirmed_special_order_model.dart';
 import '../../models/special_order_request_model.dart';
 
 part 'special_orders_provider.g.dart';
 
+class SpecialOrdersScope {
+  final String sessionId;
+  final String userId;
+  final String tenantSlug;
+  final int scopeGeneration;
+
+  const SpecialOrdersScope({
+    required this.sessionId,
+    required this.userId,
+    required this.tenantSlug,
+    required this.scopeGeneration,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SpecialOrdersScope &&
+          runtimeType == other.runtimeType &&
+          sessionId == other.sessionId &&
+          userId == other.userId &&
+          tenantSlug == other.tenantSlug &&
+          scopeGeneration == other.scopeGeneration;
+
+  @override
+  int get hashCode =>
+      Object.hash(sessionId, userId, tenantSlug, scopeGeneration);
+}
+
+@Riverpod(keepAlive: true)
+class SpecialOrdersScopeNotifier extends _$SpecialOrdersScopeNotifier {
+  int _scopeGeneration = 0;
+  String? _lastSessionId;
+  String? _lastUserId;
+  String? _lastTenantSlug;
+  SpecialOrdersScope? _cachedScope;
+
+  @override
+  SpecialOrdersScope? build() {
+    final sessionCoordinator = ref.watch(sessionCoordinatorProvider);
+    final userAsync = ref.watch(currentUserProvider);
+    final tenantSlug = ref.watch(selectedTenantSlugProvider);
+
+    final sessionId = sessionCoordinator.currentSessionId;
+    final user = userAsync.value;
+
+    if (sessionId == null || sessionId.isEmpty || user == null) {
+      _lastSessionId = null;
+      _lastUserId = null;
+      _lastTenantSlug = null;
+      _cachedScope = null;
+      return null;
+    }
+
+    if (sessionId != _lastSessionId ||
+        user.id != _lastUserId ||
+        tenantSlug != _lastTenantSlug) {
+      _scopeGeneration++;
+      _lastSessionId = sessionId;
+      _lastUserId = user.id;
+      _lastTenantSlug = tenantSlug;
+      _cachedScope = SpecialOrdersScope(
+        sessionId: sessionId,
+        userId: user.id,
+        tenantSlug: tenantSlug,
+        scopeGeneration: _scopeGeneration,
+      );
+    }
+
+    return _cachedScope;
+  }
+}
+
 @Riverpod(keepAlive: true)
 SpecialOrdersRepository specialOrdersRepository(Ref ref) {
   final dio = ref.watch(dioClientProvider);
   return SpecialOrdersRepository(dio);
+}
+
+@Riverpod(keepAlive: true)
+SpecialOrdersDraftStorage specialOrdersDraftStorage(Ref ref) {
+  return SpecialOrdersDraftStorage(
+    const FlutterSecureStorage(),
+    sharedPreferences,
+  );
 }
 
 class PaginatedRequestsState {
@@ -92,29 +175,21 @@ class MySpecialOrdersRequestsController
     _requestRevision++;
     final currentRev = _requestRevision;
 
-    final userAsync = ref.watch(currentUserProvider);
-    final token = ref.watch(authTokenProvider);
-    final requestTenantSlug = ref.watch(selectedTenantSlugProvider);
-    final user = userAsync.value;
+    final scope = ref.watch(specialOrdersScopeProvider);
 
-    if (userAsync.isLoading || user == null || token == null || token.isEmpty) {
+    if (scope == null) {
       return const PaginatedRequestsState(items: [], page: 1, totalPages: 1);
     }
 
-    final requestUserId = user.id;
     final repository = ref.watch(specialOrdersRepositoryProvider);
-
     final res = await repository.getMyRequests(page: 1, limit: 20);
 
     if (!ref.mounted) {
       return const PaginatedRequestsState(items: [], page: 1, totalPages: 1);
     }
 
-    final currentUserId = ref.read(currentUserProvider).value?.id;
     if (_requestRevision != currentRev ||
-        ref.read(selectedTenantSlugProvider) != requestTenantSlug ||
-        ref.read(authTokenProvider) != token ||
-        currentUserId != requestUserId) {
+        ref.read(specialOrdersScopeProvider) != scope) {
       return const PaginatedRequestsState(items: [], page: 1, totalPages: 1);
     }
 
@@ -127,12 +202,15 @@ class MySpecialOrdersRequestsController
 
   Future<void> loadNextPage() async {
     final currentState = state.value;
+    final scope = ref.read(specialOrdersScopeProvider);
     if (currentState == null ||
         !currentState.hasMore ||
-        currentState.isLoadingMore) {
+        currentState.isLoadingMore ||
+        scope == null) {
       return;
     }
 
+    final currentRev = _requestRevision;
     state = AsyncValue.data(currentState.copyWith(isLoadingMore: true));
 
     try {
@@ -143,6 +221,10 @@ class MySpecialOrdersRequestsController
       );
 
       if (!ref.mounted) return;
+      if (_requestRevision != currentRev ||
+          ref.read(specialOrdersScopeProvider) != scope) {
+        return;
+      }
 
       final existingIds = currentState.items.map((e) => e.id).toSet();
       final newItems =
@@ -159,6 +241,10 @@ class MySpecialOrdersRequestsController
       );
     } catch (e) {
       if (!ref.mounted) return;
+      if (_requestRevision != currentRev ||
+          ref.read(specialOrdersScopeProvider) != scope) {
+        return;
+      }
       state = AsyncValue.data(
         currentState.copyWith(
           isLoadingMore: false,
@@ -184,29 +270,21 @@ class MyConfirmedSpecialOrdersController
     _requestRevision++;
     final currentRev = _requestRevision;
 
-    final userAsync = ref.watch(currentUserProvider);
-    final token = ref.watch(authTokenProvider);
-    final requestTenantSlug = ref.watch(selectedTenantSlugProvider);
-    final user = userAsync.value;
+    final scope = ref.watch(specialOrdersScopeProvider);
 
-    if (userAsync.isLoading || user == null || token == null || token.isEmpty) {
+    if (scope == null) {
       return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
     }
 
-    final requestUserId = user.id;
     final repository = ref.watch(specialOrdersRepositoryProvider);
-
     final res = await repository.getMyConfirmedOrders(page: 1, limit: 20);
 
     if (!ref.mounted) {
       return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
     }
 
-    final currentUserId = ref.read(currentUserProvider).value?.id;
     if (_requestRevision != currentRev ||
-        ref.read(selectedTenantSlugProvider) != requestTenantSlug ||
-        ref.read(authTokenProvider) != token ||
-        currentUserId != requestUserId) {
+        ref.read(specialOrdersScopeProvider) != scope) {
       return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
     }
 
@@ -219,12 +297,15 @@ class MyConfirmedSpecialOrdersController
 
   Future<void> loadNextPage() async {
     final currentState = state.value;
+    final scope = ref.read(specialOrdersScopeProvider);
     if (currentState == null ||
         !currentState.hasMore ||
-        currentState.isLoadingMore) {
+        currentState.isLoadingMore ||
+        scope == null) {
       return;
     }
 
+    final currentRev = _requestRevision;
     state = AsyncValue.data(currentState.copyWith(isLoadingMore: true));
 
     try {
@@ -235,6 +316,10 @@ class MyConfirmedSpecialOrdersController
       );
 
       if (!ref.mounted) return;
+      if (_requestRevision != currentRev ||
+          ref.read(specialOrdersScopeProvider) != scope) {
+        return;
+      }
 
       final existingIds = currentState.items.map((e) => e.id).toSet();
       final newItems =
@@ -251,6 +336,10 @@ class MyConfirmedSpecialOrdersController
       );
     } catch (e) {
       if (!ref.mounted) return;
+      if (_requestRevision != currentRev ||
+          ref.read(specialOrdersScopeProvider) != scope) {
+        return;
+      }
       state = AsyncValue.data(
         currentState.copyWith(
           isLoadingMore: false,
@@ -271,8 +360,15 @@ Future<SpecialOrderRequestModel?> specialOrderRequestDetail(
   Ref ref,
   String id,
 ) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
   final repository = ref.watch(specialOrdersRepositoryProvider);
-  return repository.getRequestById(id);
+  final res = await repository.getRequestById(id);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
 }
 
 @riverpod
@@ -280,6 +376,29 @@ Future<ConfirmedSpecialOrderModel?> confirmedSpecialOrderDetail(
   Ref ref,
   String id,
 ) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
   final repository = ref.watch(specialOrdersRepositoryProvider);
-  return repository.getConfirmedOrderById(id);
+  final res = await repository.getConfirmedOrderById(id);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<ConfirmedSpecialOrderModel?> confirmedSpecialOrderForRequest(
+  Ref ref,
+  String requestId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getConfirmedOrderForRequest(requestId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
 }

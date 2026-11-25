@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,11 +26,23 @@ class SecureCredentialStorage implements CredentialStorage {
 
   @override
   Future<String?> readAccessToken() async {
+    final invalidated = await _secureStorage.read(
+      key: 'session_invalidated_v1',
+    );
+    if (invalidated == 'true') {
+      return null;
+    }
     return await _secureStorage.read(key: 'access_token');
   }
 
   @override
   Future<String?> readRefreshToken() async {
+    final invalidated = await _secureStorage.read(
+      key: 'session_invalidated_v1',
+    );
+    if (invalidated == 'true') {
+      return null;
+    }
     return await _secureStorage.read(key: 'refresh_token');
   }
 
@@ -38,6 +51,10 @@ class SecureCredentialStorage implements CredentialStorage {
     String accessToken,
     String? refreshToken,
   ) async {
+    try {
+      await _secureStorage.write(key: 'session_invalidated_v1', value: 'true');
+    } catch (_) {}
+
     try {
       await _secureStorage.write(key: 'access_token', value: accessToken);
       if (refreshToken != null && refreshToken.isNotEmpty) {
@@ -49,6 +66,8 @@ class SecureCredentialStorage implements CredentialStorage {
     } catch (_) {
       try {
         await _secureStorage.delete(key: 'access_token');
+      } catch (_) {}
+      try {
         await _secureStorage.delete(key: 'refresh_token');
       } catch (_) {}
       return false;
@@ -57,9 +76,27 @@ class SecureCredentialStorage implements CredentialStorage {
 
   @override
   Future<bool> clearCredentials() async {
+    bool markerOk = false;
+    bool accessOk = false;
+    bool refreshOk = false;
+    try {
+      await _secureStorage.write(key: 'session_invalidated_v1', value: 'true');
+      markerOk = true;
+    } catch (_) {}
     try {
       await _secureStorage.delete(key: 'access_token');
+      accessOk = true;
+    } catch (_) {}
+    try {
       await _secureStorage.delete(key: 'refresh_token');
+      refreshOk = true;
+    } catch (_) {}
+    return markerOk && accessOk && refreshOk;
+  }
+
+  Future<bool> clearInvalidatedMarker() async {
+    try {
+      await _secureStorage.delete(key: 'session_invalidated_v1');
       return true;
     } catch (_) {
       return false;
@@ -72,7 +109,41 @@ class SecureCredentialStorage implements CredentialStorage {
     final legacyRefresh = prefs.getString('refresh_token');
 
     if (legacyAccess != null && legacyAccess.isNotEmpty) {
-      final currentAccess = await readAccessToken();
+      final String? invalidated;
+      try {
+        invalidated = await _secureStorage.read(key: 'session_invalidated_v1');
+      } catch (_) {
+        return;
+      }
+
+      if (invalidated == 'true') {
+        bool r1 = false;
+        bool r2 = false;
+        try {
+          r1 = await prefs.remove('access_token');
+        } catch (_) {}
+        try {
+          r2 = await prefs.remove('refresh_token');
+        } catch (_) {}
+        if (!r1 ||
+            !r2 ||
+            prefs.containsKey('access_token') ||
+            prefs.containsKey('refresh_token')) {
+          try {
+            await prefs.remove('access_token');
+            await prefs.remove('refresh_token');
+          } catch (_) {}
+        }
+        return;
+      }
+
+      final String? currentAccess;
+      try {
+        currentAccess = await readAccessToken();
+      } catch (_) {
+        return;
+      }
+
       if (currentAccess == null || currentAccess.isEmpty) {
         final ok = await writeCredentials(legacyAccess, legacyRefresh);
         if (!ok) {
@@ -83,8 +154,24 @@ class SecureCredentialStorage implements CredentialStorage {
       }
     }
 
-    await prefs.remove('access_token');
-    await prefs.remove('refresh_token');
+    bool remAccess = false;
+    bool remRefresh = false;
+    try {
+      remAccess = await prefs.remove('access_token');
+    } catch (_) {}
+    try {
+      remRefresh = await prefs.remove('refresh_token');
+    } catch (_) {}
+
+    if (!remAccess ||
+        !remRefresh ||
+        prefs.containsKey('access_token') ||
+        prefs.containsKey('refresh_token')) {
+      try {
+        await prefs.remove('access_token');
+        await prefs.remove('refresh_token');
+      } catch (_) {}
+    }
   }
 }
 
@@ -94,23 +181,35 @@ class SharedPreferencesCredentialStorage implements CredentialStorage {
   SharedPreferencesCredentialStorage(this._prefs);
 
   @override
-  Future<String?> readAccessToken() async => _prefs.getString('access_token');
+  Future<String?> readAccessToken() async {
+    if (_prefs.getBool('session_invalidated_v1') == true) {
+      return null;
+    }
+    return _prefs.getString('access_token');
+  }
 
   @override
-  Future<String?> readRefreshToken() async => _prefs.getString('refresh_token');
+  Future<String?> readRefreshToken() async {
+    if (_prefs.getBool('session_invalidated_v1') == true) {
+      return null;
+    }
+    return _prefs.getString('refresh_token');
+  }
 
   @override
   Future<bool> writeCredentials(
     String accessToken,
     String? refreshToken,
   ) async {
+    final markerOk = await _prefs.setBool('session_invalidated_v1', true);
+    if (!markerOk) return false;
+
     final accessOk = await _prefs.setString('access_token', accessToken);
     if (!accessOk) return false;
 
     if (refreshToken != null && refreshToken.isNotEmpty) {
       final refreshOk = await _prefs.setString('refresh_token', refreshToken);
       if (!refreshOk) {
-        // Atomic Rollback: remove access_token on partial write failure
         await _prefs.remove('access_token');
         return false;
       }
@@ -120,13 +219,18 @@ class SharedPreferencesCredentialStorage implements CredentialStorage {
 
   @override
   Future<bool> clearCredentials() async {
-    await _prefs.remove('access_token');
-    await _prefs.remove('refresh_token');
+    final markerOk = await _prefs.setBool('session_invalidated_v1', true);
+    final accessOk = await _prefs.remove('access_token');
+    final refreshOk = await _prefs.remove('refresh_token');
 
     final accessExists = _prefs.containsKey('access_token');
     final refreshExists = _prefs.containsKey('refresh_token');
 
-    return !accessExists && !refreshExists;
+    return markerOk && accessOk && refreshOk && !accessExists && !refreshExists;
+  }
+
+  Future<bool> clearInvalidatedMarker() async {
+    return await _prefs.remove('session_invalidated_v1');
   }
 
   @override
@@ -145,7 +249,7 @@ class UserSession {
   });
 }
 
-class SessionCoordinator {
+class SessionCoordinator extends ChangeNotifier {
   static int _globalCounter = 0;
   final CredentialStorage _storage;
   final SharedPreferences? _legacyPrefs;
@@ -194,25 +298,39 @@ class SessionCoordinator {
         await _storage.migrateLegacyCredentials(_legacyPrefs);
       }
 
-      final token = await _storage.readAccessToken();
-      if (_operationRevision != currentRev || _currentSession != null) {
-        return _currentSession;
-      }
-
-      if (token != null && token.isNotEmpty) {
-        final refreshToken = await _storage.readRefreshToken();
+      try {
+        final token = await _storage.readAccessToken();
         if (_operationRevision != currentRev || _currentSession != null) {
           return _currentSession;
         }
 
-        _currentSession = UserSession(
-          sessionId: _generateSessionId(),
-          accessToken: token,
-          refreshToken: refreshToken,
-        );
+        if (token != null && token.isNotEmpty) {
+          final refreshToken = await _storage.readRefreshToken();
+          if (_operationRevision != currentRev || _currentSession != null) {
+            return _currentSession;
+          }
+
+          _currentSession = UserSession(
+            sessionId: _generateSessionId(),
+            accessToken: token,
+            refreshToken: refreshToken,
+          );
+          notifyListeners();
+        }
+      } catch (_) {
+        return null;
       }
       return _currentSession;
     });
+  }
+
+  Future<bool> _clearInvalidatedMarker(CredentialStorage storage) async {
+    if (storage is SecureCredentialStorage) {
+      return await storage.clearInvalidatedMarker();
+    } else if (storage is SharedPreferencesCredentialStorage) {
+      return await storage.clearInvalidatedMarker();
+    }
+    return true;
   }
 
   Future<UserSession> startSession({
@@ -227,8 +345,14 @@ class SessionCoordinator {
     // 1. Invalidate previous session immediately in memory
     _currentSession = null;
 
-    // 2. Persist credentials in queue and publish only if operation is still current
-    return _enqueue(() async {
+    // 2. Register persistence operation in lock queue BEFORE notifying listeners
+    final persistenceFuture = _enqueue(() async {
+      if (_operationRevision != currentRev) {
+        throw StateError(
+          'Login operation was superseded by a newer session operation',
+        );
+      }
+
       final ok = await _storage.writeCredentials(accessToken, refreshToken);
       if (!ok) {
         throw const FormatException(
@@ -237,6 +361,22 @@ class SessionCoordinator {
       }
 
       if (_operationRevision != currentRev) {
+        await _storage.clearCredentials();
+        throw StateError(
+          'Login operation was superseded by a newer session operation',
+        );
+      }
+
+      final markerCleared = await _clearInvalidatedMarker(_storage);
+      if (!markerCleared) {
+        await _storage.clearCredentials();
+        throw const FormatException(
+          'Failed to clear invalidation marker in storage',
+        );
+      }
+
+      if (_operationRevision != currentRev) {
+        await _storage.clearCredentials();
         throw StateError(
           'Login operation was superseded by a newer session operation',
         );
@@ -249,8 +389,14 @@ class SessionCoordinator {
       );
 
       _currentSession = newSession;
+      notifyListeners();
       return newSession;
     });
+
+    // 3. Notify listeners of memory invalidation fail-closed
+    notifyListeners();
+
+    return persistenceFuture;
   }
 
   Future<UserSession?> updateToken(String newAccessToken) async {
@@ -267,15 +413,20 @@ class SessionCoordinator {
 
   Future<void> clearSession() async {
     _operationRevision++;
+    final currentRev = _operationRevision;
     _currentSession = null;
     inFlightRefreshFuture = null;
 
-    await _enqueue(() async {
+    final clearFuture = _enqueue(() async {
       final ok = await _storage.clearCredentials();
+      if (_operationRevision != currentRev) return;
       if (!ok) {
         throw const FormatException('Failed to clear credentials from storage');
       }
     });
+
+    notifyListeners();
+    await clearFuture;
   }
 
   Future<UserSession?> commitRefreshedTokens({
@@ -301,6 +452,19 @@ class SessionCoordinator {
 
       if (_currentSession == null ||
           _currentSession!.sessionId != owningSessionId) {
+        await _storage.clearCredentials();
+        return null;
+      }
+
+      final markerCleared = await _clearInvalidatedMarker(_storage);
+      if (!markerCleared) {
+        await _storage.clearCredentials();
+        return null;
+      }
+
+      if (_currentSession == null ||
+          _currentSession!.sessionId != owningSessionId) {
+        await _storage.clearCredentials();
         return null;
       }
 
@@ -309,30 +473,38 @@ class SessionCoordinator {
         accessToken: newAccessToken,
         refreshToken: effectiveRefreshToken,
       );
+      notifyListeners();
 
       return _currentSession;
     });
   }
 
   Future<bool> handleRefreshFailure(String failedSessionId) async {
-    return _enqueue(() async {
-      if (_currentSession == null ||
-          _currentSession!.sessionId != failedSessionId) {
-        return false;
+    if (_currentSession == null ||
+        _currentSession!.sessionId != failedSessionId) {
+      return false;
+    }
+
+    _operationRevision++;
+    final startRev = _operationRevision;
+    _currentSession = null;
+    inFlightRefreshFuture = null;
+
+    final cleanupFuture = _enqueue(() async {
+      bool cleanupSuccess = false;
+      try {
+        cleanupSuccess = await _storage.clearCredentials();
+      } catch (_) {
+        cleanupSuccess = false;
       }
 
-      final startRev = _operationRevision;
-      await _storage.clearCredentials();
-
-      if (_operationRevision != startRev ||
-          _currentSession == null ||
-          _currentSession!.sessionId != failedSessionId) {
+      if (_operationRevision != startRev) {
         return false;
       }
-
-      _operationRevision++;
-      _currentSession = null;
-      return true;
+      return cleanupSuccess;
     });
+
+    notifyListeners();
+    return cleanupFuture;
   }
 }
