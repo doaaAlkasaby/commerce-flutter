@@ -74,7 +74,7 @@ final class CurrentUserProvider
   CurrentUser create() => CurrentUser();
 }
 
-String _$currentUserHash() => r'5a14ce8e8f792e44d4498d27196d73f82ad6649e';
+String _$currentUserHash() => r'99a936a3ca76c9e3235fb9fedbc9e687e91a0235';
 
 abstract class _$CurrentUser extends $AsyncNotifier<UserDto?> {
   FutureOr<UserDto?> build();

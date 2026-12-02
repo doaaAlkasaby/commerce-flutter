@@ -18,11 +18,18 @@ import 'package:ecommerce/features/product/presentation/providers/reviews_provid
 import 'package:ecommerce/features/product/presentation/screens/all_reviews_screen.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_attributes.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_bottom_bar.dart';
+import 'package:ecommerce/features/promotions/presentation/widgets/product_available_promotions_widget.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_header.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_pricing_row.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_review_tile.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_tabs_selector.dart';
 import 'package:ecommerce/features/product/presentation/widgets/product_write_review_section.dart';
+import 'package:ecommerce/features/categories/models/category_detail_model.dart';
+import 'package:ecommerce/features/categories/presentation/providers/categories_provider.dart';
+import 'package:ecommerce/features/categories/presentation/screens/category_children_screen.dart';
+import 'package:ecommerce/features/product/presentation/screens/product_list_screen.dart';
+import '../../../home/presentation/widgets/product_card.dart';
+import '../providers/similar_products_provider.dart';
 import 'package:ecommerce/features/product/utils/variant_selection_helper.dart';
 
 class _ProductPricingDetail {
@@ -45,7 +52,13 @@ class _ProductPricingDetail {
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final ProductModel product;
 
-  const ProductDetailsScreen({super.key, required this.product});
+  final String? initialVariantId;
+
+  const ProductDetailsScreen({
+    super.key,
+    required this.product,
+    this.initialVariantId,
+  });
 
   @override
   ConsumerState<ProductDetailsScreen> createState() =>
@@ -86,7 +99,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       _selectedAttributeValues = VariantSelectionHelper.initializeSelection(
         attributes: loadedProduct.attributes,
         variants: loadedProduct.variants,
-        defaultVariantId: loadedProduct.defaultVariantId,
+        defaultVariantId:
+            widget.initialVariantId ?? loadedProduct.defaultVariantId,
       );
     }
   }
@@ -258,6 +272,55 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
+  }
+
+  Future<void> _navigateToCategory(
+    BuildContext context,
+    WidgetRef ref,
+    String categoryId,
+    String categoryName,
+    String? categorySlug,
+  ) async {
+    try {
+      final repo = ref.read(categoriesRepositoryProvider);
+      final children = await repo.getCategoryChildren(categoryId);
+      if (!context.mounted) return;
+
+      if (children.isNotEmpty) {
+        final parentCategory = MainCategoryModel(
+          id: categoryId,
+          name: categoryName,
+          iconName: 'category',
+          imageUrl: '',
+          hasChildren: true,
+        );
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CategoryChildrenScreen(category: parentCategory),
+          ),
+        );
+      } else {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ProductListScreen(
+              title: categoryName,
+              endpoint: '/products?categoryId=$categoryId',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ProductListScreen(
+              title: categoryName,
+              endpoint: '/products?categoryId=$categoryId',
+            ),
+          ),
+        );
       }
     }
   }
@@ -485,6 +548,154 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                             ],
                           ),
 
+                          if ((currentProduct.category?['name'] != null &&
+                                  currentProduct.category?['id'] != null) ||
+                              (currentProduct.brand?['name'] != null &&
+                                  currentProduct.brand?['id'] != null)) ...[
+                            SizedBox(height: 10.h(context)),
+                            Wrap(
+                              spacing: 8.w(context),
+                              runSpacing: 8.h(context),
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (currentProduct.category?['name'] != null &&
+                                    currentProduct.category?['id'] != null)
+                                  GestureDetector(
+                                    onTap: () {
+                                      final catId = currentProduct
+                                          .category!['id']
+                                          .toString();
+                                      final catName = currentProduct
+                                          .category!['name']
+                                          .toString();
+                                      final catSlug = currentProduct
+                                          .category!['slug']
+                                          ?.toString();
+                                      _navigateToCategory(
+                                        context,
+                                        ref,
+                                        catId,
+                                        catName,
+                                        catSlug,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w(context),
+                                        vertical: 6.h(context),
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(
+                                          alpha: isDark ? 0.2 : 0.08,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          20.w(context),
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.grid_view_rounded,
+                                            size: 14.sp(context),
+                                            color: AppColors.primary,
+                                          ),
+                                          SizedBox(width: 6.w(context)),
+                                          Text(
+                                            currentProduct.category!['name']
+                                                .toString(),
+                                            style: context.textTheme.labelMedium
+                                                ?.copyWith(
+                                                  color: AppColors.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          SizedBox(width: 4.w(context)),
+                                          Icon(
+                                            Icons.chevron_right,
+                                            size: 16.sp(context),
+                                            color: AppColors.primary,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                if (currentProduct.brand?['name'] != null &&
+                                    currentProduct.brand?['id'] != null)
+                                  GestureDetector(
+                                    onTap: () {
+                                      final brandId = currentProduct
+                                          .brand!['id']
+                                          .toString();
+                                      final brandName = currentProduct
+                                          .brand!['name']
+                                          .toString();
+                                      if (brandId.isNotEmpty) {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => ProductListScreen(
+                                              title: brandName,
+                                              endpoint:
+                                                  '/products?brandId=$brandId',
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w(context),
+                                        vertical: 6.h(context),
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? AppColors.darkCardBg
+                                            : Colors.grey.shade100,
+                                        borderRadius: BorderRadius.circular(
+                                          20.w(context),
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.grey.shade300,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.verified_outlined,
+                                            size: 14.sp(context),
+                                            color: isDark
+                                                ? AppColors.darkTextPrimary
+                                                : AppColors.lightTextPrimary,
+                                          ),
+                                          SizedBox(width: 6.w(context)),
+                                          Text(
+                                            currentProduct.brand!['name']
+                                                .toString(),
+                                            style: context.textTheme.labelMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          SizedBox(width: 4.w(context)),
+                                          Icon(
+                                            Icons.chevron_right,
+                                            size: 16.sp(context),
+                                            color: Colors.grey,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+
                           SizedBox(height: 16.h(context)),
 
                           // Product Main Price Section (Unit Price)
@@ -594,6 +805,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                                 ),
                               ],
                             ),
+                            ProductAvailablePromotionsWidget(
+                              productId: currentProduct.id,
+                              variantId: resolvedVariant?.id,
+                            ),
                             SizedBox(height: 24.h(context)),
                             Text(
                               strings.description,
@@ -692,6 +907,17 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                               onSubmitReview: () => _postReview(strings),
                             ),
                           ],
+
+                          _ComplementaryProductsSection(
+                            productId: currentProduct.id,
+                            strings: strings,
+                            isDark: isDark,
+                          ),
+                          _SimilarProductsSection(
+                            productId: currentProduct.id,
+                            strings: strings,
+                            isDark: isDark,
+                          ),
                         ],
                       ),
                     ),
@@ -710,6 +936,152 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ComplementaryProductsSection extends ConsumerWidget {
+  final String productId;
+  final AppStrings strings;
+  final bool isDark;
+
+  const _ComplementaryProductsSection({
+    required this.productId,
+    required this.strings,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final complementaryAsync = ref.watch(
+      complementaryProductsProvider(productId),
+    );
+
+    return complementaryAsync.when(
+      data: (products) {
+        if (products.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 24.h(context)),
+            Text(
+              strings.completeYourPurchase,
+              style: context.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 12.h(context)),
+            SizedBox(
+              height: 170.h(context),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: products.length,
+                separatorBuilder: (_, __) => SizedBox(width: 12.w(context)),
+                itemBuilder: (context, index) {
+                  final item = products[index];
+                  return SizedBox(
+                    width: 120.w(context),
+                    child: ProductCard(
+                      product: item,
+                      isRecommendationCard: true,
+                      isSubSection: true,
+                      onFavoriteTap: () async {
+                        try {
+                          final repo = ref.read(productRepositoryProvider);
+                          await repo.toggleFavorite(item.id, !item.isFavorite);
+                          ref.invalidate(
+                            productRecommendationsProvider(productId),
+                          );
+                          ref.invalidate(wishlistControllerProvider);
+                        } catch (_) {}
+                      },
+                      onAddTap: () {
+                        ref.invalidate(cartProvider);
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _SimilarProductsSection extends ConsumerWidget {
+  final String productId;
+  final AppStrings strings;
+  final bool isDark;
+
+  const _SimilarProductsSection({
+    required this.productId,
+    required this.strings,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final similarAsync = ref.watch(similarProductsProvider(productId));
+
+    return similarAsync.when(
+      data: (products) {
+        if (products.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 24.h(context)),
+            Text(
+              strings.similarProducts,
+              style: context.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 12.h(context)),
+            SizedBox(
+              height: 170.h(context),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: products.length,
+                separatorBuilder: (_, __) => SizedBox(width: 12.w(context)),
+                itemBuilder: (context, index) {
+                  final item = products[index];
+                  return SizedBox(
+                    width: 120.w(context),
+                    child: ProductCard(
+                      product: item,
+                      isRecommendationCard: true,
+                      isSubSection: true,
+                      onFavoriteTap: () async {
+                        try {
+                          final repo = ref.read(productRepositoryProvider);
+                          await repo.toggleFavorite(item.id, !item.isFavorite);
+                          ref.invalidate(
+                            productRecommendationsProvider(productId),
+                          );
+                          ref.invalidate(wishlistControllerProvider);
+                        } catch (_) {}
+                      },
+                      onAddTap: () {
+                        ref.invalidate(cartProvider);
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }

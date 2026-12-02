@@ -528,3 +528,416 @@ final class ConfirmedSpecialOrderForRequestFamily extends $Family
   @override
   String toString() => r'confirmedSpecialOrderForRequestProvider';
 }
+
+@ProviderFor(specialOrderQuotation)
+final specialOrderQuotationProvider = SpecialOrderQuotationFamily._();
+
+final class SpecialOrderQuotationProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SpecialOrderQuotationModel?>,
+          SpecialOrderQuotationModel?,
+          FutureOr<SpecialOrderQuotationModel?>
+        >
+    with
+        $FutureModifier<SpecialOrderQuotationModel?>,
+        $FutureProvider<SpecialOrderQuotationModel?> {
+  SpecialOrderQuotationProvider._({
+    required SpecialOrderQuotationFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'specialOrderQuotationProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialOrderQuotationHash();
+
+  @override
+  String toString() {
+    return r'specialOrderQuotationProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<SpecialOrderQuotationModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SpecialOrderQuotationModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return specialOrderQuotation(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpecialOrderQuotationProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$specialOrderQuotationHash() =>
+    r'3d7176e8bd834075a4d5acf8742136d0c5523e54';
+
+final class SpecialOrderQuotationFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<SpecialOrderQuotationModel?>,
+          String
+        > {
+  SpecialOrderQuotationFamily._()
+    : super(
+        retry: null,
+        name: r'specialOrderQuotationProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SpecialOrderQuotationProvider call(String requestId) =>
+      SpecialOrderQuotationProvider._(argument: requestId, from: this);
+
+  @override
+  String toString() => r'specialOrderQuotationProvider';
+}
+
+@ProviderFor(specialCheckoutContext)
+final specialCheckoutContextProvider = SpecialCheckoutContextFamily._();
+
+final class SpecialCheckoutContextProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SpecialCheckoutContextModel?>,
+          SpecialCheckoutContextModel?,
+          FutureOr<SpecialCheckoutContextModel?>
+        >
+    with
+        $FutureModifier<SpecialCheckoutContextModel?>,
+        $FutureProvider<SpecialCheckoutContextModel?> {
+  SpecialCheckoutContextProvider._({
+    required SpecialCheckoutContextFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'specialCheckoutContextProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialCheckoutContextHash();
+
+  @override
+  String toString() {
+    return r'specialCheckoutContextProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<SpecialCheckoutContextModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SpecialCheckoutContextModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return specialCheckoutContext(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpecialCheckoutContextProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$specialCheckoutContextHash() =>
+    r'ea266ce92e0badb523789b39b1e20a9a142cbf72';
+
+final class SpecialCheckoutContextFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<SpecialCheckoutContextModel?>,
+          String
+        > {
+  SpecialCheckoutContextFamily._()
+    : super(
+        retry: null,
+        name: r'specialCheckoutContextProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SpecialCheckoutContextProvider call(String requestId) =>
+      SpecialCheckoutContextProvider._(argument: requestId, from: this);
+
+  @override
+  String toString() => r'specialCheckoutContextProvider';
+}
+
+@ProviderFor(specialCheckoutOptions)
+final specialCheckoutOptionsProvider = SpecialCheckoutOptionsFamily._();
+
+final class SpecialCheckoutOptionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SpecialCheckoutOptionsModel?>,
+          SpecialCheckoutOptionsModel?,
+          FutureOr<SpecialCheckoutOptionsModel?>
+        >
+    with
+        $FutureModifier<SpecialCheckoutOptionsModel?>,
+        $FutureProvider<SpecialCheckoutOptionsModel?> {
+  SpecialCheckoutOptionsProvider._({
+    required SpecialCheckoutOptionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'specialCheckoutOptionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialCheckoutOptionsHash();
+
+  @override
+  String toString() {
+    return r'specialCheckoutOptionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<SpecialCheckoutOptionsModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SpecialCheckoutOptionsModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return specialCheckoutOptions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpecialCheckoutOptionsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$specialCheckoutOptionsHash() =>
+    r'c91001c77ab976bedce171af9c5480cc5ef51162';
+
+final class SpecialCheckoutOptionsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<SpecialCheckoutOptionsModel?>,
+          String
+        > {
+  SpecialCheckoutOptionsFamily._()
+    : super(
+        retry: null,
+        name: r'specialCheckoutOptionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SpecialCheckoutOptionsProvider call(String requestId) =>
+      SpecialCheckoutOptionsProvider._(argument: requestId, from: this);
+
+  @override
+  String toString() => r'specialCheckoutOptionsProvider';
+}
+
+@ProviderFor(specialOrderPaymentDetails)
+final specialOrderPaymentDetailsProvider = SpecialOrderPaymentDetailsFamily._();
+
+final class SpecialOrderPaymentDetailsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SpecialOrderPaymentSummaryModel?>,
+          SpecialOrderPaymentSummaryModel?,
+          FutureOr<SpecialOrderPaymentSummaryModel?>
+        >
+    with
+        $FutureModifier<SpecialOrderPaymentSummaryModel?>,
+        $FutureProvider<SpecialOrderPaymentSummaryModel?> {
+  SpecialOrderPaymentDetailsProvider._({
+    required SpecialOrderPaymentDetailsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'specialOrderPaymentDetailsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialOrderPaymentDetailsHash();
+
+  @override
+  String toString() {
+    return r'specialOrderPaymentDetailsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<SpecialOrderPaymentSummaryModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SpecialOrderPaymentSummaryModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return specialOrderPaymentDetails(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpecialOrderPaymentDetailsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$specialOrderPaymentDetailsHash() =>
+    r'db9488539172dbb73aa89d0efeea05843eef0a27';
+
+final class SpecialOrderPaymentDetailsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<SpecialOrderPaymentSummaryModel?>,
+          String
+        > {
+  SpecialOrderPaymentDetailsFamily._()
+    : super(
+        retry: null,
+        name: r'specialOrderPaymentDetailsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SpecialOrderPaymentDetailsProvider call(String orderId) =>
+      SpecialOrderPaymentDetailsProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'specialOrderPaymentDetailsProvider';
+}
+
+@ProviderFor(specialOrderPaymentOptions)
+final specialOrderPaymentOptionsProvider = SpecialOrderPaymentOptionsFamily._();
+
+final class SpecialOrderPaymentOptionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<SpecialOrderPaymentObligationModel>>,
+          List<SpecialOrderPaymentObligationModel>,
+          FutureOr<List<SpecialOrderPaymentObligationModel>>
+        >
+    with
+        $FutureModifier<List<SpecialOrderPaymentObligationModel>>,
+        $FutureProvider<List<SpecialOrderPaymentObligationModel>> {
+  SpecialOrderPaymentOptionsProvider._({
+    required SpecialOrderPaymentOptionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'specialOrderPaymentOptionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$specialOrderPaymentOptionsHash();
+
+  @override
+  String toString() {
+    return r'specialOrderPaymentOptionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<SpecialOrderPaymentObligationModel>>
+  $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<SpecialOrderPaymentObligationModel>> create(Ref ref) {
+    final argument = this.argument as String;
+    return specialOrderPaymentOptions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpecialOrderPaymentOptionsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$specialOrderPaymentOptionsHash() =>
+    r'ce038a112b78e4275040dc6db59e8089664b19ee';
+
+final class SpecialOrderPaymentOptionsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<SpecialOrderPaymentObligationModel>>,
+          String
+        > {
+  SpecialOrderPaymentOptionsFamily._()
+    : super(
+        retry: null,
+        name: r'specialOrderPaymentOptionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SpecialOrderPaymentOptionsProvider call(String orderId) =>
+      SpecialOrderPaymentOptionsProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'specialOrderPaymentOptionsProvider';
+}

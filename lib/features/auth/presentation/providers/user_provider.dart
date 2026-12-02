@@ -18,16 +18,18 @@ class CurrentUser extends _$CurrentUser {
     final token = ref.watch(authTokenProvider);
     if (token == null || token.isEmpty) return null;
 
+    final previousUser = state.asData?.value ?? state.value;
+
     try {
       final repository = ref.watch(userRepositoryProvider);
       final response = await repository.getCurrentUser();
 
-      if (!ref.mounted) return null;
-      if (ref.read(authTokenProvider) != token) return null;
+      if (!ref.mounted) return previousUser;
+      if (ref.read(authTokenProvider) == null) return null;
 
       return response.data;
     } catch (_) {
-      return null;
+      return previousUser;
     }
   }
 

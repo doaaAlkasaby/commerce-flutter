@@ -14,6 +14,7 @@ class AppPriceTextRow extends StatelessWidget {
   final CrossAxisAlignment crossAxisAlignment;
   final MainAxisSize mainAxisSize;
   final bool isLarge;
+  final bool isMini;
   final Color? color;
 
   const AppPriceTextRow({
@@ -29,13 +30,15 @@ class AppPriceTextRow extends StatelessWidget {
     this.crossAxisAlignment = CrossAxisAlignment.baseline,
     this.mainAxisSize = MainAxisSize.min,
     this.isLarge = false,
+    this.isMini = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final defaultStyle = isLarge
         ? context.textTheme.primaryDisplayMax?.copyWith(color: color)
-        : context.textTheme.primaryDisplaySmall?.copyWith(color: color);
+        : (isMini)?context.textTheme.primaryTitleSmall?.copyWith(color: color):
+    context.textTheme.primaryDisplaySmall?.copyWith(color: color);
     final basePriceStyle = priceStyle ?? defaultStyle ?? const TextStyle();
 
     final baseFontSize = basePriceStyle.fontSize ?? 14.sp(context);

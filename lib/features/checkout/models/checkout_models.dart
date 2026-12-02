@@ -182,6 +182,8 @@ class CheckoutPreviewModel {
   final bool pricesIncludeTax;
   final ShippingOptionModel? shipping;
   final CheckoutCouponModel? coupon;
+  final String? promotionQuoteToken;
+  final bool promotionConfirmable;
   final List<String> warnings;
 
   const CheckoutPreviewModel({
@@ -198,6 +200,8 @@ class CheckoutPreviewModel {
     required this.pricesIncludeTax,
     this.shipping,
     this.coupon,
+    this.promotionQuoteToken,
+    this.promotionConfirmable = true,
     this.warnings = const [],
   });
 
@@ -219,6 +223,15 @@ class CheckoutPreviewModel {
       json['couponDiscount'] ?? '0.00',
       'couponDiscount',
     );
+
+    final quote = json['promotionQuote'];
+    final promotionToken = quote is Map ? quote['token'] : null;
+    final promotionConfirmable =
+        quote == null ||
+        (quote is Map &&
+            quote['confirmable'] == true &&
+            promotionToken is String &&
+            promotionToken.isNotEmpty);
 
     return CheckoutPreviewModel(
       fulfillment: FulfillmentModel.fromJson(
@@ -249,6 +262,13 @@ class CheckoutPreviewModel {
           : null,
       coupon: json['coupon'] != null
           ? CheckoutCouponModel.fromJson(json['coupon'] as Map<String, dynamic>)
+          : null,
+      promotionConfirmable: promotionConfirmable,
+      promotionQuoteToken: quote == null
+          ? json['promotionQuoteToken']?.toString() ??
+                json['quoteToken']?.toString()
+          : promotionConfirmable
+          ? promotionToken as String
           : null,
       warnings: (json['warnings'] as List? ?? [])
           .map((w) => w.toString())

@@ -112,7 +112,7 @@ class _SettingsAccountActionsCardState
         SettingsMenuItem(
           strings: widget.strings,
           icon: Icons.logout,
-          iconColor: AppColors.primary,
+          iconColor: AppColors.badgeRed,
           title: widget.strings.logoutAllDevices,
           onTap: () async {
             final messenger = ScaffoldMessenger.of(context);
@@ -132,16 +132,16 @@ class _SettingsAccountActionsCardState
             }
           },
         ),
-        Divider(height: 1, color: Colors.grey.withValues(alpha: 0.15)),
-        SettingsMenuItem(
-          strings: widget.strings,
-          icon: Icons.logout,
-          iconColor: AppColors.badgeRed,
-          title: widget.strings.logOut,
-          onTap: () async {
-            ref.read(authTokenProvider.notifier).setToken(null);
-          },
-        ),
+        // Divider(height: 1, color: Colors.grey.withValues(alpha: 0.15)),
+        // SettingsMenuItem(
+        //   strings: widget.strings,
+        //   icon: Icons.logout,
+        //   iconColor: AppColors.badgeRed,
+        //   title: widget.strings.logOut,
+        //   onTap: () async {
+        //     ref.read(authTokenProvider.notifier).setToken(null);
+        //   },
+        // ),
       ],
     );
   }

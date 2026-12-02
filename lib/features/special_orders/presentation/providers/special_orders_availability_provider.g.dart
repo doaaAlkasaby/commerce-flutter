@@ -12,7 +12,7 @@ part of 'special_orders_availability_provider.dart';
 ///
 /// Behavior:
 /// - Authoritative Storefront Availability: Derived from `storefrontProvider` settings.
-///   Returns `true` on `kDebugMode` or `storefront.specialOrders.enabled`.
+///   Returns `storefront.specialOrders.enabled`.
 /// - Fallback / Errors: If storefront is loading or fails, defaults to `false`.
 
 @ProviderFor(SpecialOrdersAvailability)
@@ -22,7 +22,7 @@ final specialOrdersAvailabilityProvider = SpecialOrdersAvailabilityProvider._();
 ///
 /// Behavior:
 /// - Authoritative Storefront Availability: Derived from `storefrontProvider` settings.
-///   Returns `true` on `kDebugMode` or `storefront.specialOrders.enabled`.
+///   Returns `storefront.specialOrders.enabled`.
 /// - Fallback / Errors: If storefront is loading or fails, defaults to `false`.
 final class SpecialOrdersAvailabilityProvider
     extends $NotifierProvider<SpecialOrdersAvailability, bool> {
@@ -30,7 +30,7 @@ final class SpecialOrdersAvailabilityProvider
   ///
   /// Behavior:
   /// - Authoritative Storefront Availability: Derived from `storefrontProvider` settings.
-  ///   Returns `true` on `kDebugMode` or `storefront.specialOrders.enabled`.
+  ///   Returns `storefront.specialOrders.enabled`.
   /// - Fallback / Errors: If storefront is loading or fails, defaults to `false`.
   SpecialOrdersAvailabilityProvider._()
     : super(
@@ -60,13 +60,13 @@ final class SpecialOrdersAvailabilityProvider
 }
 
 String _$specialOrdersAvailabilityHash() =>
-    r'd500011899375b9764c4655e2cedf66f95dad473';
+    r'f210237b72cb734ed7052d9d6b8463083ce47101';
 
 /// Centralized provider for Special Orders feature submission availability.
 ///
 /// Behavior:
 /// - Authoritative Storefront Availability: Derived from `storefrontProvider` settings.
-///   Returns `true` on `kDebugMode` or `storefront.specialOrders.enabled`.
+///   Returns `storefront.specialOrders.enabled`.
 /// - Fallback / Errors: If storefront is loading or fails, defaults to `false`.
 
 abstract class _$SpecialOrdersAvailability extends $Notifier<bool> {

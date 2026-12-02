@@ -53,7 +53,9 @@ class SecureCredentialStorage implements CredentialStorage {
   ) async {
     try {
       await _secureStorage.write(key: 'session_invalidated_v1', value: 'true');
-    } catch (_) {}
+    } catch (_) {
+      return false;
+    }
 
     try {
       await _secureStorage.write(key: 'access_token', value: accessToken);
@@ -62,6 +64,9 @@ class SecureCredentialStorage implements CredentialStorage {
       } else {
         await _secureStorage.delete(key: 'refresh_token');
       }
+      try {
+        await _secureStorage.delete(key: 'session_invalidated_v1');
+      } catch (_) {}
       return true;
     } catch (_) {
       try {
@@ -79,28 +84,36 @@ class SecureCredentialStorage implements CredentialStorage {
     bool markerOk = false;
     bool accessOk = false;
     bool refreshOk = false;
+
     try {
       await _secureStorage.write(key: 'session_invalidated_v1', value: 'true');
       markerOk = true;
-    } catch (_) {}
+    } catch (_) {
+      markerOk = false;
+    }
+
     try {
       await _secureStorage.delete(key: 'access_token');
       accessOk = true;
-    } catch (_) {}
+    } catch (_) {
+      accessOk = false;
+    }
+
     try {
       await _secureStorage.delete(key: 'refresh_token');
       refreshOk = true;
-    } catch (_) {}
+    } catch (_) {
+      refreshOk = false;
+    }
+
     return markerOk && accessOk && refreshOk;
   }
 
   Future<bool> clearInvalidatedMarker() async {
     try {
       await _secureStorage.delete(key: 'session_invalidated_v1');
-      return true;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) {}
+    return true;
   }
 
   @override
@@ -214,6 +227,7 @@ class SharedPreferencesCredentialStorage implements CredentialStorage {
         return false;
       }
     }
+    await _prefs.remove('session_invalidated_v1');
     return true;
   }
 
@@ -230,7 +244,10 @@ class SharedPreferencesCredentialStorage implements CredentialStorage {
   }
 
   Future<bool> clearInvalidatedMarker() async {
-    return await _prefs.remove('session_invalidated_v1');
+    try {
+      await _prefs.remove('session_invalidated_v1');
+    } catch (_) {}
+    return true;
   }
 
   @override

@@ -1,113 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:ecommerce/core/localization/app_localizations.dart';
 import 'package:ecommerce/core/theme/text_theme_extension.dart';
 import 'package:ecommerce/core/utils/responsive_utils.dart';
-import 'package:ecommerce/features/home/models/home_response_model.dart';
-import 'package:ecommerce/features/orders/models/order_model.dart';
+import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:ecommerce/features/home/presentation/widgets/product_card.dart';
+import 'package:ecommerce/features/product/presentation/providers/similar_products_provider.dart';
 
-class CartCrossSellSection extends StatelessWidget {
-  final AsyncValue<HomeResponseModel> homeDataAsync;
+class CartCrossSellSection extends ConsumerWidget {
   final String currencyStr;
   final AppStrings strings;
   final Function(String productId) onNavigateToDetails;
 
   const CartCrossSellSection({
     super.key,
-    required this.homeDataAsync,
     required this.currencyStr,
     required this.strings,
     required this.onNavigateToDetails,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return homeDataAsync.when(
-      data: (homeData) {
-        final crossSellProducts = homeData.data.sections
-            .expand((s) => s.products)
-            .take(5)
-            .toList();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recommendationsAsync = ref.watch(cartRecommendationsProvider);
 
-        if (crossSellProducts.isEmpty) {
+    return recommendationsAsync.when(
+      data: (products) {
+        if (products.isEmpty) {
           return const SizedBox.shrink();
         }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  strings.youMayAlsoLike,
-                  style: context.textTheme.titleMedium,
-                ),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    strings.seeAll,
-                    style: context.textTheme.primaryTitleSmall,
-                  ),
-                ),
-              ],
+            Text(
+              strings.completeYourPurchase,
+              style: context.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            SizedBox(height: 8.h(context)),
+            SizedBox(height: 12.h(context)),
             SizedBox(
-              height: 160.h(context),
-              child: ListView.builder(
+              height: 170.h(context),
+              child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
-                itemCount: crossSellProducts.length,
+                itemCount: products.length,
+                separatorBuilder: (_, __) => SizedBox(width: 12.w(context)),
                 itemBuilder: (context, index) {
-                  final p = crossSellProducts[index];
-                  return GestureDetector(
-                    onTap: () => onNavigateToDetails(p.id),
-                    child: Container(
-                      width: 110.w(context),
-                      margin: EdgeInsets.only(right: 12.w(context)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 110.w(context),
-                            height: 100.h(context),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFBF7F2),
-                              borderRadius: BorderRadius.circular(
-                                16.w(context),
-                              ),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                16.w(context),
-                              ),
-                              child: CachedNetworkImage(
-                                imageUrl: p.image,
-                                fit: BoxFit.cover,
-                                errorWidget: (context, url, error) =>
-                                    const Icon(Icons.shopping_bag_outlined),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 6.h(context)),
-                          Text(
-                            p.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.titleSmall,
-                          ),
-                          Text(
-                            formatOrderMoney(
-                              '${p.priceInfo.finalPrice}',
-                              currencyStr,
-                              strings.isArabic,
-                            ),
-                            style: context.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
+                  final item = products[index];
+                  return SizedBox(
+                    width: 120.w(context),
+                    child: ProductCard(
+                      product: item,
+                      isRecommendationCard: true,
+                      isSubSection: true,
+                      onFavoriteTap: () async {
+                        try {
+                          final repo = ref.read(productRepositoryProvider);
+                          await repo.toggleFavorite(item.id, !item.isFavorite);
+                          ref.invalidate(cartRecommendationsProvider);
+                          ref.invalidate(wishlistControllerProvider);
+                        } catch (_) {}
+                      },
+                      onAddTap: () {
+                        ref.invalidate(cartProvider);
+                        ref.invalidate(cartRecommendationsProvider);
+                      },
                     ),
                   );
                 },

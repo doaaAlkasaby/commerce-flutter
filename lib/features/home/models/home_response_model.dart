@@ -343,6 +343,7 @@ class ProductModel {
   final Map<String, dynamic>? brand;
   final bool hasVariants;
   final String? defaultVariantId;
+  final bool canQuickAdd;
 
   const ProductModel({
     required this.id,
@@ -362,6 +363,7 @@ class ProductModel {
     this.brand,
     required this.hasVariants,
     this.defaultVariantId,
+    this.canQuickAdd = false,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -421,10 +423,11 @@ class ProductModel {
       brand: json['brand'] as Map<String, dynamic>?,
       hasVariants: json['hasVariants'] ?? false,
       defaultVariantId: json['defaultVariantId']?.toString(),
+      canQuickAdd: json['canQuickAdd'] == true,
     );
   }
 
-  ProductModel copyWith({bool? isFavorite}) {
+  ProductModel copyWith({bool? isFavorite, bool? canQuickAdd}) {
     return ProductModel(
       id: id,
       name: name,
@@ -443,6 +446,7 @@ class ProductModel {
       brand: brand,
       hasVariants: hasVariants,
       defaultVariantId: defaultVariantId,
+      canQuickAdd: canQuickAdd ?? this.canQuickAdd,
     );
   }
 

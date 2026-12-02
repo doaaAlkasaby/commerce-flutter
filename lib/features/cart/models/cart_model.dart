@@ -103,6 +103,117 @@ class CartVariantModel {
   }
 }
 
+class CartPromotionPricingLineModel {
+  final String id;
+  final String source;
+  final String? productId;
+  final String? variantId;
+  final int quantity;
+  final String? cartLineId;
+  final String? promotionId;
+  final String? originalAmount;
+  final String? payableAmount;
+
+  const CartPromotionPricingLineModel({
+    required this.id,
+    required this.source,
+    this.productId,
+    this.variantId,
+    required this.quantity,
+    this.cartLineId,
+    this.promotionId,
+    this.originalAmount,
+    this.payableAmount,
+  });
+
+  bool get isPaid =>
+      source == 'PAID' ||
+      source == 'PAID_REWARD' ||
+      source == 'DISCOUNTED_REWARD';
+  bool get isDerivedReward =>
+      source == 'AUTOMATIC' || source == 'SELECTED_GIFT';
+
+  factory CartPromotionPricingLineModel.fromJson(Map<String, dynamic> json) {
+    return CartPromotionPricingLineModel(
+      id: json['id']?.toString() ?? '',
+      source: json['source']?.toString() ?? '',
+      productId: json['productId']?.toString(),
+      variantId: json['variantId']?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      cartLineId: json['cartLineId']?.toString(),
+      promotionId: json['promotionId']?.toString(),
+      originalAmount: json['originalAmount']?.toString(),
+      payableAmount: json['payableAmount']?.toString(),
+    );
+  }
+}
+
+class CartPromotionGuidanceModel {
+  final String promotionId;
+  final String reason;
+  final int? missingQuantity;
+  final String? missingSpend;
+  final int? currentTier;
+  final int? nextTier;
+
+  const CartPromotionGuidanceModel({
+    required this.promotionId,
+    required this.reason,
+    this.missingQuantity,
+    this.missingSpend,
+    this.currentTier,
+    this.nextTier,
+  });
+
+  factory CartPromotionGuidanceModel.fromJson(Map<String, dynamic> json) {
+    return CartPromotionGuidanceModel(
+      promotionId: json['promotionId']?.toString() ?? '',
+      reason: json['reason']?.toString() ?? '',
+      missingQuantity: json['missingQuantity'] is num
+          ? (json['missingQuantity'] as num).toInt()
+          : null,
+      missingSpend: json['missingSpend']?.toString(),
+      currentTier: json['currentTier'] is num
+          ? (json['currentTier'] as num).toInt()
+          : null,
+      nextTier: json['nextTier'] is num
+          ? (json['nextTier'] as num).toInt()
+          : null,
+    );
+  }
+}
+
+class CartPromotionPricingModel {
+  final String status;
+  final List<CartPromotionPricingLineModel> lines;
+  final String? promotionDiscount;
+  final List<String> reasons;
+
+  const CartPromotionPricingModel({
+    required this.status,
+    this.lines = const [],
+    this.promotionDiscount,
+    this.reasons = const [],
+  });
+
+  factory CartPromotionPricingModel.fromJson(Map<String, dynamic> json) {
+    return CartPromotionPricingModel(
+      status: json['status']?.toString() ?? 'CONDITIONAL',
+      promotionDiscount: json['promotionDiscount']?.toString(),
+      lines: (json['lines'] as List<dynamic>? ?? [])
+          .map(
+            (line) => CartPromotionPricingLineModel.fromJson(
+              line as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
+      reasons: (json['reasons'] as List<dynamic>? ?? [])
+          .map((reason) => reason.toString())
+          .toList(),
+    );
+  }
+}
+
 class CartItemModel {
   final String id;
   final String variantId;
@@ -141,6 +252,8 @@ class CartModel {
   final List<CartItemModel> items;
   final int itemCount;
   final String subtotal;
+  final CartPromotionPricingModel? promotionPricing;
+  final List<CartPromotionGuidanceModel> promotionGuidance;
 
   const CartModel({
     required this.id,
@@ -148,6 +261,8 @@ class CartModel {
     required this.items,
     required this.itemCount,
     required this.subtotal,
+    this.promotionPricing,
+    this.promotionGuidance = const [],
   });
 
   const CartModel.empty()
@@ -155,9 +270,21 @@ class CartModel {
       userId = '',
       items = const [],
       itemCount = 0,
-      subtotal = '0.00';
+      subtotal = '0.00',
+      promotionPricing = null,
+      promotionGuidance = const [];
 
   factory CartModel.fromJson(Map<String, dynamic> json) {
+    final guidance = json['promotionGuidance'];
+    final entries = switch (guidance) {
+      final List values => values,
+      final Map report => [
+        if (report['offers'] case final List offers) ...offers,
+        if (report['recommendations'] case final List recommendations)
+          ...recommendations,
+      ],
+      _ => const [],
+    };
     return CartModel(
       id: json['id']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
@@ -166,6 +293,15 @@ class CartModel {
           .toList(),
       itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
       subtotal: json['subtotal']?.toString() ?? '0.00',
+      promotionPricing: json['promotionPricing'] is Map<String, dynamic>
+          ? CartPromotionPricingModel.fromJson(
+              json['promotionPricing'] as Map<String, dynamic>,
+            )
+          : null,
+      promotionGuidance: entries
+          .whereType<Map<String, dynamic>>()
+          .map(CartPromotionGuidanceModel.fromJson)
+          .toList(),
     );
   }
 }

@@ -66,7 +66,9 @@ class CheckoutBottomActionBar extends StatelessWidget {
             ),
             SizedBox(height: 8.h(context)),
             AppButton(
-              text: isUncertainSubmission
+              text: preview?.promotionConfirmable == false
+                  ? strings.get('offer_currently_unavailable')
+                  : isUncertainSubmission
                   ? strings.retryPlacingOrder
                   : strings
                         .get('place_order_with_total')
@@ -76,6 +78,7 @@ class CheckoutBottomActionBar extends StatelessWidget {
                   (isSubmitting ||
                       isPreviewLoading ||
                       preview == null ||
+                      !preview!.promotionConfirmable ||
                       previewError != null)
                   ? null
                   : onPlaceOrder,

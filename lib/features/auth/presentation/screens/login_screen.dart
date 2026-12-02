@@ -61,11 +61,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         final accessToken = response.data!.accessToken;
         final refreshToken = response.data!.refreshToken;
 
-        ref.read(authTokenProvider.notifier).setToken(accessToken);
-
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('access_token', accessToken);
-        await prefs.setString('refresh_token', refreshToken);
+        await ref
+            .read(authTokenProvider.notifier)
+            .setToken(accessToken, refreshToken: refreshToken);
 
         if (mounted) {
           ScaffoldMessenger.of(

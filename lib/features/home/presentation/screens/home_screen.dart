@@ -13,6 +13,7 @@ import 'package:ecommerce/features/home/presentation/widgets/home_categories.dar
 import 'package:ecommerce/features/home/presentation/widgets/home_sections.dart';
 import 'package:ecommerce/features/home/presentation/widgets/promo_banner.dart';
 import 'package:ecommerce/features/auth/presentation/providers/user_provider.dart';
+import 'package:ecommerce/features/promotions/presentation/widgets/home_campaigns_and_offers_widget.dart';
 import 'package:ecommerce/features/special_orders/presentation/widgets/special_orders_banner.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -72,6 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // 1. Existing Home Header and Search
                 HomeHeaderWidget(
                   strings: strings,
                   isDark: isDark,
@@ -79,9 +81,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   userName: userName,
                   currentLang: currentLang,
                 ),
+                SizedBox(height: 12.h(context)),
+
+                // 2. Campaign Hero Banner Slider
+                const HomeCampaignsBannerSlider(),
                 SizedBox(height: 14.h(context)),
+
+                // 3. Categories
                 HomeCategoriesWidget(homeDataAsync: homeDataAsync),
-                SizedBox(height: 10.h(context)),
+                SizedBox(height: 14.h(context)),
+
+                // 4. First non-empty product section
+                HomeSectionsWidget(
+                  homeDataAsync: homeDataAsync,
+                  strings: strings,
+                  range: HomeSectionRange.firstOnly,
+                ),
+
+                // 5. Existing legacy PromoBanner slider
                 homeDataAsync.when(
                   data: (homeResponse) => PromoBanner(
                     banners: homeResponse.data.banners,
@@ -94,13 +111,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   error: (e, st) => const SizedBox.shrink(),
                 ),
                 SizedBox(height: 16.h(context)),
+
+                // 6. Horizontal Smart Offers section
+                const HomeSmartOffersSection(),
+                SizedBox(height: 16.h(context)),
+
+                // 7. Existing compact Special Orders banner
                 const SpecialOrdersBanner(
                   bannerContext: SpecialOrdersBannerContext.home,
                 ),
                 SizedBox(height: 16.h(context)),
+
+                // 8. Remaining product sections in their original relative order
                 HomeSectionsWidget(
                   homeDataAsync: homeDataAsync,
                   strings: strings,
+                  range: HomeSectionRange.remaining,
                 ),
                 SizedBox(height: 24.h(context)),
               ],

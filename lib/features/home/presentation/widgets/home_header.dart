@@ -186,36 +186,39 @@ class HomeHeaderWidget extends ConsumerWidget {
                     ),
                     onPressed: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationsScreen(),
+                        ),
                       );
                     },
                     padding: EdgeInsets.zero,
                   ),
                 ),
-                Positioned(
-                  top: 4.h(context),
-                  right: 4.w(context),
-                  child: Container(
-                    padding: EdgeInsets.all(4.w(context)),
-                    decoration: const BoxDecoration(
-                      color: AppColors.badgeRed,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: BoxConstraints(
-                      minWidth: 18.w(context),
-                      minHeight: 18.h(context),
-                    ),
-                    child: Text(
-                      unreadCount.toString(),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontSize: 10.sp(context),
-                        fontWeight: FontWeight.bold,
+                if (unreadCount > 0)
+                  Positioned(
+                    top: 4.h(context),
+                    right: 4.w(context),
+                    child: Container(
+                      padding: EdgeInsets.all(4.w(context)),
+                      decoration: const BoxDecoration(
+                        color: AppColors.badgeRed,
+                        shape: BoxShape.circle,
                       ),
-                      textAlign: TextAlign.center,
+                      constraints: BoxConstraints(
+                        minWidth: 18.w(context),
+                        minHeight: 18.h(context),
+                      ),
+                      child: Text(
+                        unreadCount > 99 ? '99+' : unreadCount.toString(),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontSize: 10.sp(context),
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             SizedBox(width: 10.w(context)),
@@ -236,7 +239,7 @@ class HomeHeaderWidget extends ConsumerWidget {
               child: IconButton(
                 tooltip: strings.settingsTooltip,
                 icon: SvgPicture.asset(
-                  AppAssets.settingsSvg,
+                  AppAssets.moreSvg,
                   colorFilter: ColorFilter.mode(
                     isDark
                         ? AppColors.darkTextPrimary
@@ -248,9 +251,7 @@ class HomeHeaderWidget extends ConsumerWidget {
                 ),
                 onPressed: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const SettingsScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
                   );
                 },
                 padding: EdgeInsets.zero,

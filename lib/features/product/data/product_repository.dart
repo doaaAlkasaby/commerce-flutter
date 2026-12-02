@@ -255,4 +255,161 @@ class ProductRepository {
       data: {'variantId': productId, 'quantity': quantity},
     );
   }
+
+  Future<ProductRecommendationsResultModel> getRecommendations(
+    String productId, {
+    int limit = 8,
+    bool includeComplementary = true,
+    int complementaryLimit = 15,
+  }) async {
+    final queryParams = <String, dynamic>{'limit': limit};
+    if (includeComplementary) {
+      queryParams['includeComplementary'] = 'true';
+      queryParams['complementaryLimit'] = complementaryLimit;
+    }
+
+    final response = await _dio.get(
+      ApiEndpoints.productRecommendations(productId),
+      queryParameters: queryParams,
+    );
+    final data = response.data['data'] as Map<String, dynamic>? ?? {};
+    return ProductRecommendationsResultModel.fromJson(data);
+  }
+
+  Future<SimilarProductsResultModel> getCartRecommendations({
+    int limit = 15,
+  }) async {
+    final response = await _dio.get(
+      ApiEndpoints.cartRecommendations,
+      queryParameters: {'limit': limit},
+    );
+    final data = response.data['data'] as Map<String, dynamic>? ?? {};
+    return SimilarProductsResultModel.fromJson(data);
+  }
+
+  Future<SimilarProductsResultModel> getSimilarProducts(
+    String productId, {
+    int limit = 8,
+  }) async {
+    final result = await getRecommendations(
+      productId,
+      limit: limit,
+      includeComplementary: false,
+    );
+    return SimilarProductsResultModel(
+      enabled: result.similarEnabled,
+      items: result.similarItems,
+    );
+  }
+}
+
+class SimilarProductsResultModel {
+  final bool enabled;
+  final List<ProductModel> items;
+
+  const SimilarProductsResultModel({
+    required this.enabled,
+    required this.items,
+  });
+
+  factory SimilarProductsResultModel.fromJson(Map<String, dynamic> json) {
+    final enabled = json['enabled'] == true;
+    final rawList = json['items'] as List? ?? [];
+    final items = rawList
+        .map((p) => ProductModel.fromJson(p as Map<String, dynamic>))
+        .toList();
+
+    return SimilarProductsResultModel(enabled: enabled, items: items);
+  }
+}
+
+class ComplementaryProductsResultModel {
+  final bool enabled;
+  final List<ProductModel> items;
+
+  const ComplementaryProductsResultModel({
+    required this.enabled,
+    required this.items,
+  });
+
+  factory ComplementaryProductsResultModel.fromJson(
+    Map<String, dynamic>? json,
+  ) {
+    if (json == null) {
+      return const ComplementaryProductsResultModel(enabled: false, items: []);
+    }
+    final enabled = json['enabled'] == true;
+    final items = <ProductModel>[];
+    if (json['items'] is List) {
+      for (final p in json['items'] as List) {
+        if (p is Map<String, dynamic>) {
+          try {
+            items.add(ProductModel.fromJson(p));
+          } catch (_) {}
+        }
+      }
+    }
+
+    return ComplementaryProductsResultModel(enabled: enabled, items: items);
+  }
+}
+
+class ProductRecommendationsResultModel {
+  final bool similarEnabled;
+  final List<ProductModel> similarItems;
+  final bool complementaryEnabled;
+  final List<ProductModel> complementaryItems;
+
+  const ProductRecommendationsResultModel({
+    required this.similarEnabled,
+    required this.similarItems,
+    required this.complementaryEnabled,
+    required this.complementaryItems,
+  });
+
+  factory ProductRecommendationsResultModel.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    bool similarEnabled = false;
+    final similarItems = <ProductModel>[];
+
+    try {
+      similarEnabled = json['enabled'] == true;
+      if (json['items'] is List) {
+        for (final p in json['items'] as List) {
+          if (p is Map<String, dynamic>) {
+            try {
+              similarItems.add(ProductModel.fromJson(p));
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (_) {
+      similarEnabled = false;
+      similarItems.clear();
+    }
+
+    bool complementaryEnabled = false;
+    final complementaryItems = <ProductModel>[];
+
+    try {
+      if (json['complementary'] is Map<String, dynamic>) {
+        final compModel = ComplementaryProductsResultModel.fromJson(
+          json['complementary'] as Map<String, dynamic>,
+        );
+        complementaryEnabled = compModel.enabled;
+        complementaryItems.addAll(compModel.items);
+      }
+    } catch (_) {
+      complementaryEnabled = false;
+      complementaryItems.clear();
+    }
+
+    return ProductRecommendationsResultModel(
+      similarEnabled: similarEnabled,
+      similarItems: similarItems,
+      complementaryEnabled: complementaryEnabled,
+      complementaryItems: complementaryItems,
+    );
+  }
 }

@@ -7,6 +7,9 @@ import 'package:ecommerce/main.dart';
 import '../../data/special_orders_draft_storage.dart';
 import '../../data/special_orders_repository.dart';
 import '../../models/confirmed_special_order_model.dart';
+import '../../models/special_checkout_models.dart';
+import '../../models/special_order_payment_models.dart';
+import '../../models/special_order_quotation_model.dart';
 import '../../models/special_order_request_model.dart';
 
 part 'special_orders_provider.g.dart';
@@ -227,8 +230,9 @@ class MySpecialOrdersRequestsController
       }
 
       final existingIds = currentState.items.map((e) => e.id).toSet();
-      final newItems =
-          res.items.where((e) => !existingIds.contains(e.id)).toList();
+      final newItems = res.items
+          .where((e) => !existingIds.contains(e.id))
+          .toList();
 
       state = AsyncValue.data(
         currentState.copyWith(
@@ -273,19 +277,31 @@ class MyConfirmedSpecialOrdersController
     final scope = ref.watch(specialOrdersScopeProvider);
 
     if (scope == null) {
-      return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
+      return const PaginatedConfirmedOrdersState(
+        items: [],
+        page: 1,
+        totalPages: 1,
+      );
     }
 
     final repository = ref.watch(specialOrdersRepositoryProvider);
     final res = await repository.getMyConfirmedOrders(page: 1, limit: 20);
 
     if (!ref.mounted) {
-      return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
+      return const PaginatedConfirmedOrdersState(
+        items: [],
+        page: 1,
+        totalPages: 1,
+      );
     }
 
     if (_requestRevision != currentRev ||
         ref.read(specialOrdersScopeProvider) != scope) {
-      return const PaginatedConfirmedOrdersState(items: [], page: 1, totalPages: 1);
+      return const PaginatedConfirmedOrdersState(
+        items: [],
+        page: 1,
+        totalPages: 1,
+      );
     }
 
     return PaginatedConfirmedOrdersState(
@@ -322,8 +338,9 @@ class MyConfirmedSpecialOrdersController
       }
 
       final existingIds = currentState.items.map((e) => e.id).toSet();
-      final newItems =
-          res.items.where((e) => !existingIds.contains(e.id)).toList();
+      final newItems = res.items
+          .where((e) => !existingIds.contains(e.id))
+          .toList();
 
       state = AsyncValue.data(
         currentState.copyWith(
@@ -399,6 +416,86 @@ Future<ConfirmedSpecialOrderModel?> confirmedSpecialOrderForRequest(
   final res = await repository.getConfirmedOrderForRequest(requestId);
 
   if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<SpecialOrderQuotationModel?> specialOrderQuotation(
+  Ref ref,
+  String requestId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getQuotationForRequest(requestId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<SpecialCheckoutContextModel?> specialCheckoutContext(
+  Ref ref,
+  String requestId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getCheckoutContext(requestId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<SpecialCheckoutOptionsModel?> specialCheckoutOptions(
+  Ref ref,
+  String requestId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getCheckoutOptions(requestId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<SpecialOrderPaymentSummaryModel?> specialOrderPaymentDetails(
+  Ref ref,
+  String orderId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return null;
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getPaymentDetails(orderId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return null;
+
+  return res;
+}
+
+@riverpod
+Future<List<SpecialOrderPaymentObligationModel>> specialOrderPaymentOptions(
+  Ref ref,
+  String orderId,
+) async {
+  final scope = ref.watch(specialOrdersScopeProvider);
+  if (scope == null) return [];
+
+  final repository = ref.watch(specialOrdersRepositoryProvider);
+  final res = await repository.getPaymentOptions(orderId);
+
+  if (ref.read(specialOrdersScopeProvider) != scope) return [];
 
   return res;
 }

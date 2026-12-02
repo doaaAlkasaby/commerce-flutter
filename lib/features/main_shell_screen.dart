@@ -1,4 +1,5 @@
 import 'package:ecommerce/core/utils/responsive_utils.dart';
+import 'package:ecommerce/features/promotions/presentation/screens/promotions_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ import 'package:ecommerce/features/orders/presentation/screens/orders_screen.dar
 import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_availability_provider.dart';
 import 'package:ecommerce/features/special_orders/presentation/screens/special_orders_list_screen.dart';
+import 'package:ecommerce/features/product/presentation/providers/similar_products_provider.dart';
 
 part 'main_shell_screen.g.dart';
 
@@ -235,6 +237,12 @@ class MainShellScreen extends ConsumerWidget {
     });
 
     final currentIndex = ref.watch(navigationIndexProvider);
+
+    ref.listen<int>(navigationIndexProvider, (previous, next) {
+      if (previous != next && next == 2) {
+        ref.invalidate(cartRecommendationsProvider);
+      }
+    });
     final currentLang = ref.watch(languageProvider);
     final localizationAsync = ref.watch(appLocalizationLoaderProvider);
     final strings = AppStrings(localizationAsync.value ?? {}, currentLang);

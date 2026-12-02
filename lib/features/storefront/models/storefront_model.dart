@@ -120,6 +120,42 @@ class StorefrontModel {
     }
     return const SpecialOrderSettingsModel(enabled: false);
   }
+
+  /// Similar Products store setting helper
+  bool get showSimilarProducts {
+    if (!settings.containsKey('showSimilarProducts')) {
+      return true;
+    }
+    final val = settings['showSimilarProducts'];
+    if (val is bool) {
+      return val;
+    }
+    return false;
+  }
+
+  /// Complementary Products store setting helper
+  bool get showComplementaryProducts {
+    if (!settings.containsKey('showComplementaryProducts')) {
+      return true;
+    }
+    final val = settings['showComplementaryProducts'];
+    if (val is bool) {
+      return val;
+    }
+    return false;
+  }
+
+  /// Cart Recommendations store setting helper
+  bool get showCartRecommendations {
+    if (!settings.containsKey('showCartRecommendations')) {
+      return true;
+    }
+    final val = settings['showCartRecommendations'];
+    if (val is bool) {
+      return val;
+    }
+    return false;
+  }
 }
 
 class SpecialOrderSettingsModel {

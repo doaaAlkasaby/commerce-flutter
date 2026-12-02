@@ -1,3 +1,4 @@
+import 'package:ecommerce/features/address/presentation/providers/shopping_destination_provider.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,13 +57,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   List<ShippingOptionModel> _shippingOptions = [];
   CheckoutPreviewModel? _preview;
 
-  late Future<List<AddressModel>> _addressesFuture;
+  AddressModel? _reviewedDestination;
 
   @override
   void initState() {
     super.initState();
     _renewIdempotencyKey();
-    _loadAddresses();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _updateDestination(ref.read(shoppingDestinationProvider));
+    });
   }
 
   @override
@@ -76,8 +79,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         'idemp_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(10000)}';
   }
 
-  void _loadAddresses() {
-    _addressesFuture = ref.read(addressRepositoryProvider).getAddresses();
+  void _updateDestination(AddressModel? address) {
+    if (identical(_reviewedDestination, address)) return;
+    _reviewedDestination = address;
+    _selectedShippingAddressId = address?.id;
+    _onCheckoutInputsChanged(clearShippingMethod: true);
   }
 
   void _onCheckoutInputsChanged({
@@ -101,17 +107,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final currentLang = ref.read(languageProvider);
     final strings = AppStrings(localizationAsync.value ?? {}, currentLang);
 
+    final currentRev = ++_previewRevision;
     if (_selectedShippingAddressId == null) {
       setState(() {
         _shippingOptions = [];
         _selectedShippingMethodCode = null;
         _preview = null;
         _previewError = strings.selectDeliveryAddressReq;
+        _isPreviewLoading = false;
       });
       return;
     }
 
-    final currentRev = ++_previewRevision;
     setState(() {
       _isPreviewLoading = true;
       _previewError = null;
@@ -227,7 +234,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     final strings = AppLocalizations.of(context);
 
-    if (_selectedShippingAddressId == null) {
+    if (_selectedShippingAddressId == null ||
+        !identical(
+          _reviewedDestination,
+          ref.read(shoppingDestinationProvider),
+        )) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(strings.selectDeliveryAddressReq)));
@@ -248,7 +259,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
-    if (_preview == null || _isPreviewLoading || _previewError != null) {
+    if (_preview == null ||
+        _preview?.promotionConfirmable == false ||
+        _isPreviewLoading ||
+        _previewError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_previewError ?? strings.waitPreviewComplete)),
       );
@@ -273,6 +287,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         shippingMethodCode: _selectedShippingMethodCode!,
         paymentMethod: _paymentMethod,
         couponCode: _appliedCouponCode,
+        promotionQuoteToken: _preview?.promotionQuoteToken,
         idempotencyKey: _idempotencyKey,
       );
 
@@ -346,6 +361,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (mounted &&
           ref.read(selectedTenantSlugProvider) == requestTenantSlug &&
           ref.read(currentUserProvider).value?.id == requestUserId) {
+        final data = e is DioException ? e.response?.data : null;
+        if (data is Map && data['code'] == 'PROMOTION_QUOTE_STALE') {
+          _onCheckoutInputsChanged();
+          messenger.showSnackBar(
+            SnackBar(content: Text(strings.get('promotion_checkout_review'))),
+          );
+          return;
+        }
         final errMsg = AppErrorUtils.extractErrorMessage(
           e,
           fallback: strings.errorPlacingOrder,
@@ -426,20 +449,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<String>(selectedTenantSlugProvider, (previous, next) {
-      if (previous != null && previous != next) {
-        _previewRevision++;
-        setState(() {
-          _preview = null;
-          _shippingOptions = [];
-          _selectedShippingAddressId = null;
-          _selectedBillingAddressId = null;
-          _selectedShippingMethodCode = null;
-          _previewError = null;
-        });
-        _loadAddresses();
+    ref.listen(shoppingDestinationProvider, (_, address) {
+      if (mounted) _updateDestination(address);
+    });
+    ref.listen(shoppingScopeProvider, (before, after) {
+      if (before == after) return;
+      _selectedBillingAddressId = null;
+      _appliedCouponCode = null;
+      _couponController.clear();
+      _updateDestination(null);
+    });
+    ref.listen(cartProvider, (before, after) {
+      if (!_isSubmitting &&
+          !_isUncertainSubmission &&
+          !after.isLoading &&
+          after.asData?.value != null &&
+          !identical(before?.value, after.asData?.value)) {
+        _onCheckoutInputsChanged();
       }
     });
+    final addressesAsync = ref.watch(addressProvider);
 
     final currentLang = ref.watch(languageProvider);
     final localizationAsync = ref.watch(appLocalizationLoaderProvider);
@@ -462,78 +491,34 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ? CheckoutUnverifiedEmailView(user: user, strings: strings)
           : cartAsync.when(
               data: (cart) {
-                return FutureBuilder<List<AddressModel>>(
-                  future: _addressesFuture,
-                  builder: (context, snapshot) {
-                    final addresses = snapshot.data ?? [];
-                    if (addresses.isEmpty) {
-                      if (_selectedShippingAddressId != null ||
-                          _selectedBillingAddressId != null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) {
-                            setState(() {
-                              _selectedShippingAddressId = null;
-                              _selectedBillingAddressId = null;
-                              _selectedShippingMethodCode = null;
-                              _shippingOptions = [];
-                              _preview = null;
-                              _previewError = strings.addAddressCalcShipping;
-                            });
-                          }
-                        });
-                      }
-                    } else {
-                      final shippingExists = addresses.any(
-                        (a) => a.id == _selectedShippingAddressId,
-                      );
-                      if (_selectedShippingAddressId == null ||
-                          !shippingExists) {
-                        final defaultAddr = addresses.firstWhere(
-                          (a) => a.isDefaultShipping,
-                          orElse: () => addresses.first,
-                        );
-                        _selectedShippingAddressId = defaultAddr.id;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) {
-                            _onCheckoutInputsChanged(renewIdempotency: false);
-                          }
-                        });
-                      }
-
-                      if (!_billingSameAsDelivery) {
-                        final billingExists = addresses.any(
+                return addressesAsync.when(
+                  skipLoadingOnReload: true,
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (_, _) => AppErrorWidget(
+                    message: strings.failedToLoadAddresses,
+                    onRetry: () => ref.invalidate(addressProvider),
+                  ),
+                  data: (addresses) {
+                    final selectedAddressModel = ref.watch(
+                      shoppingDestinationProvider,
+                    );
+                    if (!_billingSameAsDelivery &&
+                        !addresses.any(
                           (a) => a.id == _selectedBillingAddressId,
-                        );
-                        if (_selectedBillingAddressId == null ||
-                            !billingExists) {
-                          final defaultBilling = addresses.firstWhere(
-                            (a) => a.isDefaultBilling,
-                            orElse: () => addresses.first,
-                          );
-                          _selectedBillingAddressId = defaultBilling.id;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) {
-                              _onCheckoutInputsChanged(renewIdempotency: false);
-                            }
-                          });
-                        }
+                        )) {
+                      final defaultBilling = addresses
+                          .where((a) => a.isDefaultBilling)
+                          .firstOrNull;
+                      if (_selectedBillingAddressId != defaultBilling?.id) {
+                        final id = defaultBilling?.id;
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          _selectedBillingAddressId = id;
+                          _onCheckoutInputsChanged();
+                        });
                       }
                     }
-
-                    final selectedAddressModel = addresses.firstWhere(
-                      (a) => a.id == _selectedShippingAddressId,
-                      orElse: () => addresses.isNotEmpty
-                          ? addresses.first
-                          : const AddressModel(
-                              id: '',
-                              firstName: '',
-                              lastName: '',
-                              addressLine1: 'Development delivery address',
-                              city: 'Kuwait City',
-                              country: 'KW',
-                            ),
-                    );
-
                     final selectedBillingAddressModel = addresses.firstWhere(
                       (a) => a.id == _selectedBillingAddressId,
                       orElse: () => addresses.isNotEmpty
@@ -589,24 +574,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 isUncertainSubmission: _isUncertainSubmission,
                                 isDark: isDark,
                                 strings: strings,
-                                onChangeShippingAddress: (chosen) {
-                                  setState(() {
-                                    _loadAddresses();
-                                    if (chosen != null) {
-                                      _selectedShippingAddressId = chosen.id;
-                                    }
-                                  });
-                                  _onCheckoutInputsChanged(
-                                    clearShippingMethod: true,
-                                  );
+                                onChangeShippingAddress: (chosen) async {
+                                  if (chosen != null) {
+                                    ref
+                                        .read(
+                                          shoppingAddressSelectionProvider
+                                              .notifier,
+                                        )
+                                        .select(chosen.id);
+                                    return;
+                                  }
+                                  try {
+                                    await ref
+                                        .read(addressProvider.notifier)
+                                        .refresh();
+                                  } catch (_) {
+                                    // The address provider renders the refresh error and retry.
+                                  }
                                 },
                                 onChangeBillingAddress: (chosen) {
-                                  setState(() {
-                                    _loadAddresses();
-                                    if (chosen != null) {
-                                      _selectedBillingAddressId = chosen.id;
-                                    }
-                                  });
+                                  if (chosen == null) return;
+                                  _selectedBillingAddressId = chosen.id;
                                   _onCheckoutInputsChanged();
                                 },
                                 onBillingSameAsDeliveryChanged: (val) {
@@ -615,13 +603,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     if (_billingSameAsDelivery) {
                                       _selectedBillingAddressId = null;
                                     } else {
-                                      final defaultBilling = addresses
-                                          .firstWhere(
-                                            (a) => a.isDefaultBilling,
-                                            orElse: () => addresses.first,
-                                          );
-                                      _selectedBillingAddressId =
-                                          defaultBilling.id;
+                                      _selectedBillingAddressId = addresses
+                                          .where((a) => a.isDefaultBilling)
+                                          .firstOrNull
+                                          ?.id;
                                     }
                                   });
                                   _onCheckoutInputsChanged();

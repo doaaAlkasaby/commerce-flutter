@@ -163,7 +163,7 @@ class _ProductHeaderWidgetState extends ConsumerState<ProductHeaderWidget> {
               children: [
                 IconButton(
                   icon: SvgPicture.asset(
-                    AppAssets.cartAddSvg,
+                    AppAssets.cartSvg,
                     width: 18.sp(context),
                     colorFilter: ColorFilter.mode(
                       widget.isDark

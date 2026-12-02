@@ -16,6 +16,9 @@ class AppAssets {
   static const String ordersSvg = 'assets/images/svg/orders.svg';
   static const String basketSvg = 'assets/images/svg/basket.svg';
   static const String settingsSvg = 'assets/images/svg/settings.svg';
+  static const String moreSvg = 'assets/images/svg/more.svg';
+  static const String discountSvg = 'assets/images/svg/discount.svg';
+
 
   static const String heart = 'assets/images/svg/heart.svg';
   static const String house = 'assets/images/svg/house.svg';

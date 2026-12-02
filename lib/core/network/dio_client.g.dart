@@ -89,7 +89,7 @@ final class AuthTokenNotifierProvider
   }
 }
 
-String _$authTokenNotifierHash() => r'036c80db128fbd5f447d1606d282f6a034e30878';
+String _$authTokenNotifierHash() => r'a35463a26822475e957b7278e65973b40cc70075';
 
 abstract class _$AuthTokenNotifier extends $Notifier<String?> {
   String? build();
@@ -147,4 +147,4 @@ final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$dioClientHash() => r'd0b34788778f9d31730e552ae13ca515fe7cf0b3';
+String _$dioClientHash() => r'd28a444dae1b0d3f41f610146e1fe6dca0309af9';

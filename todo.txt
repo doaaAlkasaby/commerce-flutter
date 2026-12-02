@@ -6,7 +6,8 @@ countries , coities apis
 
 make address to be according to latitude and longitude
 ads
-
+search suggestions
+special order notifications
 
 
 //screens :

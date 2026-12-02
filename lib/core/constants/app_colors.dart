@@ -19,7 +19,7 @@ class AppColors {
   static const Color mintTeal = Color(0xFF389982);
   static const Color peach = Color(0xFFed853b); //F4A261);
   static const Color softYellow = Color(0xFFF6E2B3);
-  static const Color badgeRed = Color(0xFFD32F2F);
+  static const Color badgeRed = Color(0xFFFB4A4F);
   static const Color starYellow = Color(0xFFFFB300);
   static const Color avatarOrange = Color(0xFFE06D53);
 

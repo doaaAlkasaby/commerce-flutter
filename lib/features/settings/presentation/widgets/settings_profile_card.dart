@@ -1,3 +1,4 @@
+import 'package:ecommerce/core/network/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecommerce/core/constants/app_colors.dart';
@@ -98,8 +99,19 @@ class SettingsProfileCard extends ConsumerWidget {
                         ? context.textTheme.greenBodySmall
                         : context.textTheme.orangeBodySmall,
                   ),
+
                 ],
               ),
+            ),
+            SizedBox(height: 20.h(context)),
+            AppButton(
+              text: strings.logOut,
+              backgroundColor: AppColors.badgeRed,
+              height: 40.h(context),
+              width: 220.w(context),
+              onPressed: () {
+                ref.read(authTokenProvider.notifier).setToken(null);
+              },
             ),
           ],
         ),

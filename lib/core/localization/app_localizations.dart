@@ -58,14 +58,31 @@ const Map<String, String> defaultEnglishMap = {
   'orders_banner_desc': 'Track product requests and quotations.',
   'my_special_orders': 'My Special Orders',
   'requests_tab': 'Requests',
-  'confirmed_orders_tab': 'Confirmed Orders',
+  'submit_request': 'Submit Request',
+  'edit_special_order': 'Edit Special Order Request',
   'request_a_product': 'Request a Product',
+  'contact_phone': 'Contact Phone',
+  'phone_required': 'Please enter a phone number',
+  'order_note': 'General Notes',
+  'requested_items': 'Requested Products',
   'request_details': 'Request Details',
+  'add_photo': 'Add Photo / Attachment',
+  'add_product_item': 'Add Another Product',
+  'item_header': 'Product Item',
+  'product_name_label': 'Product Name *',
+  'product_name_required': 'Please enter a product name',
+  'specifications_hint': 'Specifications (Brand, Size, Color, Model, etc.)',
+  'failed_to_process_request': 'Failed to process request. Please try again.',
+  'session_scope_expired_message': 'Session expired. Please sign in again.',
+  'attachments_limit_reached': 'Maximum 6 attachments allowed per request',
+  'attachment_too_large': 'Attachment size exceeds maximum limit of 3 MB',
+  'quotation_invalidation_warning':
+      'Notice: Resubmitting this request will invalidate the current quotation offer.',
+  'confirmed_orders_tab': 'Confirmed Orders',
   'confirmed_special_order_details': 'Confirmed Special Order Details',
   'no_special_order_requests': 'No Special Order Requests',
   'no_confirmed_special_orders': 'No Confirmed Special Orders',
   'failed_to_load_special_orders': 'Failed to load special orders',
-  'requested_items': 'Requested Items',
   'request_number': 'Request #{number}',
   'specifications': 'Specifications',
   'rejection_reason': 'Rejection Reason',
@@ -284,10 +301,7 @@ class AppStrings {
   String get(String key) {
     final val = localizedStrings[key];
     if (val != null && val.isNotEmpty) return val;
-    if (language == AppLanguage.en) {
-      return defaultEnglishMap[key] ?? key;
-    }
-    return key;
+    return defaultEnglishMap[key] ?? key;
   }
 
   String get goodMorning => get('good_morning');
@@ -300,6 +314,7 @@ class AppStrings {
   String get shopNow => get('shop_now');
   String get popularForLittleOnes => get('popular_for_little_ones');
   String get home => get('home');
+  String get offers => get('offers');
   String get shop => get('shop');
   String get cart => get('cart');
   String get saved => get('saved');
@@ -322,6 +337,7 @@ class AppStrings {
   String get requestsTab => get('requests_tab');
   String get confirmedOrdersTab => get('confirmed_orders_tab');
   String get requestAProduct => get('request_a_product');
+  String get addNewOrder => get('add_new_order');
   String get requestDetails => get('request_details');
   String get confirmedSpecialOrderDetails =>
       get('confirmed_special_order_details');
@@ -596,6 +612,7 @@ class AppStrings {
   String get reviewDeletedSuccess => get('review_deleted_success');
   String get reviewSubmittedSuccess => get('review_submitted_success');
   String get invalidPhoneFormat => get('invalid_phone_format');
+  String get phoneRequired => get('phone_required');
   String get aptSuiteBuildingOptional => get('apt_suite_building_optional');
   String get stateRegionLabel => get('state_region_label');
   String get companyNameOptional => get('company_name_optional');
@@ -702,5 +719,115 @@ class AppStrings {
   String get continueShopping => get('continue_shopping');
   String get exitAppBtn => get('exit_app_btn');
   String get sOrders => get('s_orders');
-
+  String get contactPhone => get('contact_phone');
+  String get editSpecialOrder => get('edit_special_order');
+  String get submitRequest => get('submit_request');
+  String get addProductItem => get('add_product_item');
+  String get itemHeader => get('item_header');
+  String get productNameLabel => get('product_name_label');
+  String get productNameRequired => get('product_name_required');
+  String get specificationsHint => get('specifications_hint');
+  String get attachmentsLimitReached => get('attachments_limit_reached');
+  String get attachmentTooLarge => get('attachment_too_large');
+  String get sessionScopeExpiredMessage => get('session_scope_expired_message');
+  String get openRequestsSubtitle => get('open_requests_subtitle');
+  String get howSpecialOrdersWork => get('how_special_orders_work');
+  String get howItWorksStep1 => get('how_it_works_step_1');
+  String get howItWorksStep2 => get('how_it_works_step_2');
+  String get howItWorksStep3 => get('how_it_works_step_3');
+  String get needHelpTitle => get('need_help_title');
+  String get needHelpDesc => get('need_help_desc');
+  String get requestProgress => get('request_progress');
+  String get quoteNotReadyTitle => get('quote_not_ready_title');
+  String get quoteNotReadyDesc => get('quote_not_ready_desc');
+  String get cancellingCannotBeUndone => get('cancelling_cannot_be_undone');
+  String get cancelRequest => get('cancel_request');
+  String get editRequest => get('edit_request');
+  String get viewQuotationDetails => get('view_quotation_details');
+  String get viewConfirmedOrder => get('view_confirmed_order');
+  String get quotationDetails => get('quotation_details');
+  String get quotationVersionPrefix => get('quotation_version_prefix');
+  String get availableProducts => get('available_products');
+  String get suggestedProducts => get('suggested_products');
+  String get productsSubtotal => get('products_subtotal');
+  String get taxAmount => get('tax_amount');
+  String get sourcingFee => get('sourcing_fee');
+  String get totalAmount => get('total_amount');
+  String get rejectOffer => get('reject_offer');
+  String get acceptOffer => get('accept_offer');
+  String get editAndResubmit => get('edit_and_resubmit');
+  String get proceedToSpecialCheckout => get('proceed_to_special_checkout');
+  String get specialCheckoutNotice => get('special_checkout_notice');
+  String get acceptQuotationConfirmTitle => get('accept_quotation_confirm_title');
+  String get acceptQuotationConfirmDesc => get('accept_quotation_confirm_desc');
+  String get confirmAcceptance => get('confirm_acceptance');
+  String get quotationAcceptedSuccess => get('quotation_accepted_success');
+  String get rejectQuotationConfirmTitle => get('reject_quotation_confirm_title');
+  String get rejectQuotationConfirmDesc => get('reject_quotation_confirm_desc');
+  String get rejectionReasonOptional => get('rejection_reason_optional');
+  String get confirmRejection => get('confirm_rejection');
+  String get quotationRejectedMsg => get('quotation_rejected_msg');
+  String get noQuotationAvailable => get('no_quotation_available');
+  String get failedToLoadQuotation => get('failed_to_load_quotation');
+  String get sourcingTime => get('sourcing_time');
+  String get daysLabel => get('days_label');
+  String get expiresLabel => get('expires_label');
+  String get selectedQuantityLabel => get('selected_quantity_label');
+  String get offeredLabel => get('offered_label');
+  String get quantityBadgeLabel => get('quantity_badge_label');
+  String get productBadgeLabel => get('product_badge_label');
+  String get productNameHint => get('product_name_hint');
+  String get specsHint => get('specs_hint');
+  String get addProductPhoto => get('add_product_photo');
+  String get addAnotherProduct => get('add_another_product');
+  String get orderNoteHint => get('order_note_hint');
+  String get addImageOrPdf => get('add_image_or_pdf');
+  String get attachmentsSupportingHint => get('attachments_supporting_hint');
+  String get requiredFieldsLeft => get('required_fields_left');
+  String get readyToSubmit => get('ready_to_submit');
+  String get replyIn24h => get('reply_in_24h');
+  String get requestIntroDesc => get('request_intro_desc');
+  String get contactPhoneHint => get('contact_phone_hint');
+  String get addedWithRequest => get('added_with_request');
+  String get copyReferenceSuccess => get('copy_reference_success');
+  String get cancelConfirmTitle => get('cancel_confirm_title');
+  String get cancelConfirmDesc => get('cancel_confirm_desc');
+  String get keepRequest => get('keep_request');
+  String get yesCancelRequest => get('yes_cancel_request');
+  String get requestCancelledSuccess => get('request_cancelled_success');
+  String get specialCheckout => get('special_checkout');
+  String get acceptedQuotation => get('accepted_quotation');
+  String get homeDelivery => get('home_delivery');
+  String get storePickup => get('store_pickup');
+  String get pickupLocation => get('pickup_location');
+  String get confirmSpecialOrder => get('confirm_special_order');
+  String get specialOrderConfirmedTitle => get('special_order_confirmed_title');
+  String get specialOrderConfirmedDesc => get('special_order_confirmed_desc');
+  String get payableOnFulfillment => get('payable_on_fulfillment');
+  String get depositPaid => get('deposit_paid');
+  String get remainingBalance => get('remaining_balance');
+  String get proceedToCheckout => get('proceed_to_checkout');
+  String get checkingOutNotice => get('checking_out_notice');
+  String get shippingOption => get('shipping_option');
+  String get cashOnDelivery => get('cash_on_delivery');
+  String get cashOnPickup => get('cash_on_pickup');
+  String get addNewAddress => get('add_new_address');
+  String get changeAddress => get('change_address');
+  String get pickupUnavailableNotice => get('pickup_unavailable_notice');
+  String get viewOriginalRequest => get('view_original_request');
+  String get amountPaid => get('amount_paid');
+  String get outstandingBalance => get('outstanding_balance');
+  String get requiredInitialPayment => get('required_initial_payment');
+  String get paymentDueNoticeCod => get('payment_due_notice_cod');
+  String get paymentDueNoticeCop => get('payment_due_notice_cop');
+  String get beforeShipping => get('before_shipping');
+  String get similarProducts => get('similar_products');
+  String get completeYourPurchase => get('complete_your_purchase');
+  String get payNow => get('pay_now');
+  String get payDeposit => get('pay_deposit');
+  String get payRemainingBalance => get('pay_remaining_balance');
+  String get verifyingPayment => get('verifying_payment');
+  String get paymentSuccessful => get('payment_successful');
+  String get paymentFailed => get('payment_failed');
+  String get checkPaymentStatus => get('check_payment_status');
 }

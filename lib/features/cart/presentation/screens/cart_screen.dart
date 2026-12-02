@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:ecommerce/features/address/presentation/providers/shopping_destination_provider.dart';
+import 'package:ecommerce/features/cart/models/cart_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecommerce/core/config/tenant_config.dart';
@@ -18,7 +21,7 @@ import 'package:ecommerce/features/cart/presentation/widgets/cart_delivery_notic
 import 'package:ecommerce/features/cart/presentation/widgets/cart_header_row.dart';
 import 'package:ecommerce/features/cart/presentation/widgets/cart_items_list_view.dart';
 import 'package:ecommerce/features/checkout/presentation/screens/checkout_screen.dart';
-import 'package:ecommerce/features/home/presentation/providers/home_provider.dart';
+import 'package:ecommerce/features/promotions/presentation/widgets/cart_promotion_guidance_widget.dart';
 import 'package:ecommerce/features/main_shell_screen.dart';
 import 'package:ecommerce/features/product/data/product_repository.dart';
 import 'package:ecommerce/features/product/presentation/screens/product_details_screen.dart';
@@ -51,12 +54,25 @@ class CartScreen extends ConsumerWidget {
     }
   }
 
+  Future<String> _rewardTitle(WidgetRef ref, String productId) async {
+    final product = await ProductRepository(
+      ref.read(dioClientProvider),
+    ).getProductDetails(productId);
+    return product.name;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final token = ref.watch(authTokenProvider);
     final isLoggedIn = token != null && token.isNotEmpty;
     final cartAsync = ref.watch(cartProvider);
-    final homeDataAsync = ref.watch(homeDataProvider);
+    final destination = ref.watch(shoppingDestinationProvider);
+    final pricedDestination = ref.watch(cartPricingDestinationProvider);
+    final cartNeedsDestinationReview =
+        pricedDestination != null &&
+        (destination?.id != pricedDestination.id ||
+            jsonEncode(destination?.toJson()) !=
+                jsonEncode(pricedDestination.toJson()));
     final localizationAsync = ref.watch(appLocalizationLoaderProvider);
     final currentLang = ref.watch(languageProvider);
     final strings = AppStrings(localizationAsync.value ?? {}, currentLang);
@@ -159,7 +175,25 @@ class CartScreen extends ConsumerWidget {
                         },
                       ),
 
-                      SizedBox(height: 16.h(context)),
+                      SizedBox(height: 12.h(context)),
+                      if (destination != null)
+                        ListTile(
+                          leading: const Icon(Icons.location_on_outlined),
+                          title: Text(strings.get('promotion_deliver_to')),
+                          subtitle: Text(
+                            destination.label ?? destination.addressLine1,
+                          ),
+                          trailing: TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const CheckoutScreen(),
+                              ),
+                            ),
+                            child: Text(strings.changeBtn),
+                          ),
+                        ),
+                      CartPromotionGuidanceWidget(cart: cart),
+                      SizedBox(height: 12.h(context)),
 
                       // Cart Items List
                       CartItemsListView(
@@ -171,11 +205,44 @@ class CartScreen extends ConsumerWidget {
                             _navigateToDetails(ref, context, productId),
                       ),
 
+                      if (!cartNeedsDestinationReview)
+                        for (final reward
+                            in cart.promotionPricing?.lines ??
+                                const <CartPromotionPricingLineModel>[])
+                          if (reward.isDerivedReward)
+                            _CartRewardTile(
+                              key: ValueKey(reward.id),
+                              loadTitle: reward.productId == null
+                                  ? null
+                                  : () => _rewardTitle(ref, reward.productId!),
+                              quantity: reward.quantity,
+                              originalAmount: reward.originalAmount,
+                              payableAmount: reward.payableAmount,
+                              currency: currencyStr,
+                              strings: strings,
+                              onTap: reward.productId == null
+                                  ? null
+                                  : () => _navigateToDetails(
+                                      ref,
+                                      context,
+                                      reward.productId!,
+                                    ),
+                            ),
+                      if (!cartNeedsDestinationReview)
+                        if (cart.promotionPricing?.promotionDiscount
+                            case final String savings
+                            when (num.tryParse(savings) ?? 0) > 0)
+                          Text(
+                            '${strings.get('promotion_merchandise_discount')} · $savings $currencyStr',
+                          ),
+
                       SizedBox(height: 10.h(context)),
 
-                      // Cross-Sell Carousel ("You may also like")
+                      if (cartNeedsDestinationReview)
+                        Text(strings.get('promotion_destination_recheck')),
+
+                      // Cross-Sell Carousel ("Complete Your Purchase")
                       CartCrossSellSection(
-                        homeDataAsync: homeDataAsync,
                         currencyStr: currencyStr,
                         strings: strings,
                         onNavigateToDetails: (productId) =>
@@ -222,4 +289,63 @@ class CartScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _CartRewardTile extends StatefulWidget {
+  final Future<String> Function()? loadTitle;
+  final int quantity;
+  final String? originalAmount;
+  final String? payableAmount;
+  final String currency;
+  final AppStrings strings;
+  final VoidCallback? onTap;
+
+  const _CartRewardTile({
+    super.key,
+    this.loadTitle,
+    required this.quantity,
+    this.originalAmount,
+    this.payableAmount,
+    required this.currency,
+    required this.strings,
+    this.onTap,
+  });
+
+  @override
+  State<_CartRewardTile> createState() => _CartRewardTileState();
+}
+
+class _CartRewardTileState extends State<_CartRewardTile> {
+  late final _title = widget.loadTitle?.call();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _title,
+    builder: (context, snapshot) => ListTile(
+      leading: const Icon(Icons.card_giftcard_outlined),
+      title: Text(snapshot.data ?? widget.strings.get('free_rewards')),
+      subtitle: Text(
+        '${widget.quantity} × ${widget.strings.get('free_rewards')}',
+      ),
+      trailing: widget.originalAmount == null && widget.payableAmount == null
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (widget.originalAmount != null &&
+                    widget.originalAmount != widget.payableAmount)
+                  Text(
+                    '${widget.originalAmount} ${widget.currency}',
+                    style: const TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                if (widget.payableAmount != null)
+                  Text('${widget.payableAmount} ${widget.currency}'),
+              ],
+            ),
+      onTap: widget.onTap,
+    ),
+  );
 }

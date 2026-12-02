@@ -8,33 +8,48 @@ import 'package:ecommerce/features/home/models/home_response_model.dart';
 import 'package:ecommerce/features/home/presentation/widgets/product_card.dart';
 import 'package:ecommerce/features/product/presentation/screens/product_list_screen.dart';
 
+enum HomeSectionRange { all, firstOnly, remaining }
+
 class HomeSectionsWidget extends ConsumerWidget {
   final AsyncValue<HomeResponseModel> homeDataAsync;
   final AppStrings strings;
+  final HomeSectionRange range;
 
   const HomeSectionsWidget({
     super.key,
     required this.homeDataAsync,
     required this.strings,
+    this.range = HomeSectionRange.all,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return homeDataAsync.when(
       data: (homeResponse) {
-        final sectionsList = homeResponse.data.sections
+        final allSections = homeResponse.data.sections
             .where((section) => section.products.isNotEmpty)
             .toList();
 
-        if (sectionsList.isEmpty) {
+        if (allSections.isEmpty) {
           return const SizedBox.shrink();
         }
+
+        List<HomeSectionModel> targetSections;
+        if (range == HomeSectionRange.firstOnly) {
+          targetSections = [allSections.first];
+        } else if (range == HomeSectionRange.remaining) {
+          if (allSections.length <= 1) return const SizedBox.shrink();
+          targetSections = allSections.sublist(1);
+        } else {
+          targetSections = allSections;
+        }
+
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: sectionsList.length,
+          itemCount: targetSections.length,
           itemBuilder: (context, sectionIndex) {
-            final section = sectionsList[sectionIndex];
+            final section = targetSections[sectionIndex];
             final productsList = section.products;
 
             return Column(
@@ -123,13 +138,8 @@ class HomeSectionsWidget extends ConsumerWidget {
           },
         );
       },
-      loading: () => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32.0),
-          child: CircularProgressIndicator(),
-        ),
-      ),
-      error: (e, st) => Center(child: Text('Error loading sections: $e')),
+      loading: () => const SizedBox.shrink(),
+      error: (e, st) => const SizedBox.shrink(),
     );
   }
 }

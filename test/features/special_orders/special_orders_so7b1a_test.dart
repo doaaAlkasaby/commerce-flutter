@@ -10,6 +10,7 @@ import 'package:ecommerce/features/auth/models/auth_response_models.dart';
 import 'package:ecommerce/features/auth/presentation/providers/user_provider.dart';
 import 'package:ecommerce/features/special_orders/data/special_orders_repository.dart';
 import 'package:ecommerce/features/special_orders/models/confirmed_special_order_model.dart';
+import 'package:ecommerce/features/special_orders/models/special_order_quotation_model.dart';
 import 'package:ecommerce/features/special_orders/models/special_order_request_model.dart';
 import 'package:ecommerce/features/special_orders/models/special_orders_pagination_model.dart';
 import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_provider.dart';
@@ -23,6 +24,7 @@ class _FakeFailingStorage implements CredentialStorage {
   Future<bool> writeCredentials(String a, String? r) async => false;
   @override
   Future<bool> clearCredentials() async => throw Exception('Storage delete failed');
+  Future<bool> clearInvalidatedMarker() async => true;
   @override
   Future<void> migrateLegacyCredentials(SharedPreferences prefs) async {}
 }
@@ -49,11 +51,15 @@ class _FakeMemoryStorage implements CredentialStorage {
     refresh = null;
     return true;
   }
+  Future<bool> clearInvalidatedMarker() async => true;
   @override
   Future<void> migrateLegacyCredentials(SharedPreferences prefs) async {}
 }
 
 class _CompleterSpecialOrdersRepository implements SpecialOrdersRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   Completer<PaginatedSpecialOrdersModel<SpecialOrderRequestModel>>? getRequestsCompleter;
   Completer<PaginatedSpecialOrdersModel<ConfirmedSpecialOrderModel>>? getConfirmedOrdersCompleter;
   Completer<SpecialOrderRequestModel?>? getRequestDetailCompleter;
@@ -188,6 +194,81 @@ class _CompleterSpecialOrdersRepository implements SpecialOrdersRepository {
       id: 'req-edit',
       requestNumber: 'REQ-EDIT',
       status: 'NEW',
+      createdAt: '2026-11-25',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> cancelRequest(String requestId) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-cancel',
+      requestNumber: 'REQ-CANCEL',
+      status: 'CANCELLED',
+      createdAt: '2026-11-25',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> uploadAttachments({
+    required String requestId,
+    required List<MapEntry<String, dynamic>> files,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-att',
+      requestNumber: 'REQ-ATT',
+      status: 'NEW',
+      createdAt: '2026-11-25',
+    );
+  }
+
+  @override
+  Future<SpecialOrderQuotationModel?> getQuotationForRequest(String requestId) async => null;
+
+  @override
+  Future<QuotationCalculationResultModel> calculateQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    return const QuotationCalculationResultModel(
+      quotationId: 'q-1',
+      version: 1,
+      currency: 'KWD',
+      subtotal: '0.000',
+      taxAmount: '0.000',
+      sourcingFee: '0.000',
+      sourcingFeeTax: '0.000',
+      totalAmount: '0.000',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> acceptQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-accept',
+      requestNumber: 'REQ-ACCEPT',
+      status: 'ACCEPTED',
+      createdAt: '2026-11-25',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> rejectQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    String? reason,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-reject',
+      requestNumber: 'REQ-REJECT',
+      status: 'REJECTED',
       createdAt: '2026-11-25',
     );
   }

@@ -110,31 +110,48 @@ class OrderStatusTimelineCard extends StatelessWidget {
         final isDone = step['isDone'] as bool;
         final isCurrent = step['isCurrent'] as bool;
         final isLast = index == steps.length - 1;
+        Color activeColor = AppColors.mintTeal;
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Column(
               children: [
-                Container(
-                  width: 16.w(context),
+                isCurrent?Container(
+                  width: 22.w(context),
+                  height: 22.w(context),
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 12.w(context),
+                    height: 12.w(context),
+                    decoration:  BoxDecoration(
+                      color: activeColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ):Container(
+                  width: 22.w(context),
                   height: 16.w(context),
                   decoration: BoxDecoration(
-                    color: isCurrent
-                        ? Colors.greenAccent
-                        : (isDone ? Colors.greenAccent : Colors.white),
+                    color: isDone
+                        ? activeColor
+                        : const Color(0xFFF8F4EE),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isDone || isCurrent
-                          ? Colors.green.withValues(alpha: 0.4)
-                          : Colors.grey.shade300,
-                      width: 3,
+                      color: isDone
+                          ? activeColor
+                          : const Color(0xFFE2D8CC),
+                      width: 1.2,
                     ),
                   ),
                 ),
                 if (!isLast)
                   Container(
-                    width: 2.w(context),
+                    width: 1.4,
                     height: 36.h(context),
                     color: isDone
                         ? Colors.green.withValues(alpha: 0.8)
@@ -153,7 +170,7 @@ class OrderStatusTimelineCard extends StatelessWidget {
                       step['title'] as String,
                       style: isCurrent || isDone
                           ? context.textTheme.titleSmall?.copyWith(
-                              color: isCurrent
+                              color: isCurrent || isDone
                                   ? Colors.green
                                   : AppColors.lightTextPrimary,
                             )

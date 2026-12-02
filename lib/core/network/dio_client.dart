@@ -14,8 +14,10 @@ part 'dio_client.g.dart';
 
 @Riverpod(keepAlive: true)
 SessionCoordinator sessionCoordinator(Ref ref) {
-  final coordinator =
-      SessionCoordinator(SecureCredentialStorage(), sharedPreferences);
+  final coordinator = SessionCoordinator(
+    SecureCredentialStorage(),
+    sharedPreferences,
+  );
   coordinator.addListener(ref.notifyListeners);
   ref.onDispose(coordinator.dispose);
   return coordinator;
@@ -26,11 +28,14 @@ class AuthTokenNotifier extends _$AuthTokenNotifier {
   @override
   String? build() {
     final coordinator = ref.watch(sessionCoordinatorProvider);
-    final active = coordinator.activeAccessToken;
-    if (active != null && active.isNotEmpty) {
-      return active;
-    }
-    return null;
+    coordinator.addListener(_onCoordinatorChanged);
+    ref.onDispose(() => coordinator.removeListener(_onCoordinatorChanged));
+    return coordinator.activeAccessToken;
+  }
+
+  void _onCoordinatorChanged() {
+    final coordinator = ref.read(sessionCoordinatorProvider);
+    state = coordinator.activeAccessToken;
   }
 
   Future<void> setToken(String? token, {String? refreshToken}) async {
@@ -71,11 +76,15 @@ class AuthTokenNotifier extends _$AuthTokenNotifier {
       }
       await coordinator.clearSession();
     }
-    state = token;
+    if (ref.mounted) {
+      state = token;
+    }
   }
 
   void updateRefreshedToken(String token) {
-    state = token;
+    if (ref.mounted) {
+      state = token;
+    }
   }
 }
 
@@ -133,7 +142,22 @@ Future<String?> _performTokenRefresh(
   HttpClientAdapter? adapter,
 ]) async {
   final coordinator = ref.read(sessionCoordinatorProvider);
-  final owningSessionId = coordinator.currentSessionId;
+  var owningSessionId = coordinator.currentSessionId;
+  if (owningSessionId == null) {
+    await coordinator.restoreSession();
+    owningSessionId = coordinator.currentSessionId;
+  }
+  if (owningSessionId == null) {
+    final storedRefresh = await coordinator.storage.readRefreshToken();
+    final storedAccess = await coordinator.storage.readAccessToken();
+    if (storedAccess != null && storedAccess.isNotEmpty) {
+      final session = await coordinator.startSession(
+        accessToken: storedAccess,
+        refreshToken: storedRefresh,
+      );
+      owningSessionId = session.sessionId;
+    }
+  }
   if (owningSessionId == null) {
     return null;
   }
@@ -152,7 +176,19 @@ Future<String?> _performTokenRefresh(
       throw const FormatException('Missing refresh token');
     }
 
-    final refreshDio = Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl));
+    final tenantSlug = ref.read(selectedTenantSlugProvider);
+    final refreshDio = Dio(
+      BaseOptions(
+        baseUrl: ApiEndpoints.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          if (tenantSlug.isNotEmpty) 'X-Tenant-Slug': tenantSlug,
+        },
+      ),
+    );
     refreshDio.interceptors.add(ApiLoggingInterceptor());
     if (adapter != null) {
       refreshDio.httpClientAdapter = adapter;
@@ -192,6 +228,9 @@ Future<String?> _performTokenRefresh(
   } catch (e) {
     if (_isPermanentRefreshFailure(e)) {
       await coordinator.handleRefreshFailure(owningSessionId);
+      if (ref.mounted && coordinator.currentSessionId == null) {
+        ref.read(authTokenProvider.notifier).setToken(null);
+      }
     }
     rethrow;
   } finally {
@@ -286,8 +325,12 @@ Dio dioClient(Ref ref) {
         final currentTenantSlug = ref.read(selectedTenantSlugProvider);
 
         // Session & tenant retry guard: never retry if session or tenant changed!
-        if (requestSessionId != activeSessionId ||
-            requestTenantSlug != currentTenantSlug) {
+        if ((requestSessionId != null &&
+                activeSessionId != null &&
+                requestSessionId != activeSessionId) ||
+            (requestTenantSlug != null &&
+                requestTenantSlug.isNotEmpty &&
+                requestTenantSlug != currentTenantSlug)) {
           return handler.next(error);
         }
 

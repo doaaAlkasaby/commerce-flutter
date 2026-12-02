@@ -72,6 +72,7 @@ class CheckoutRepository {
     required String paymentMethod,
     String? paymentProvider,
     String? couponCode,
+    String? promotionQuoteToken,
     String? idempotencyKey,
   }) async {
     final body = <String, dynamic>{
@@ -85,6 +86,8 @@ class CheckoutRepository {
         'paymentProvider': paymentProvider,
       if (couponCode != null && couponCode.trim().isNotEmpty)
         'couponCode': couponCode.trim(),
+      if (promotionQuoteToken != null && promotionQuoteToken.trim().isNotEmpty)
+        'promotionQuoteToken': promotionQuoteToken.trim(),
     };
 
     final options = Options(

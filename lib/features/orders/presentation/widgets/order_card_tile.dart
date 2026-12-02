@@ -164,9 +164,9 @@ class OrderCardTile extends StatelessWidget {
                           child: CachedNetworkImage(
                             imageUrl: item.imageUrl,
                             fit: BoxFit.cover,
-                            errorWidget: (context, url, error) => const Icon(
+                            errorWidget: (context, url, error) => Icon(
                               Icons.shopping_bag_outlined,
-                              size: 20,
+                              size: 20.sp(context),
                             ),
                           ),
                         ),
@@ -207,7 +207,13 @@ class OrderCardTile extends StatelessWidget {
 
           // Progress Stepper Timeline
           if (!isDelivered) ...[
-            OrderProgressStepper(currentStatus: statusUpper, strings: strings),
+            OrderProgressStepper(currentStatus: statusUpper, strings: strings,
+            stepLabels: [
+              strings.confirmedStatus,
+              strings.processingStatus,
+              strings.shippedStatus,
+              strings.deliveredStatus,
+            ],),
             SizedBox(height: 12.h(context)),
             // ETA Banner
             Container(

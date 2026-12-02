@@ -24,6 +24,8 @@ class CartNotifier extends _$CartNotifier {
     return repo.getCart();
   }
 
+  void acceptPromotionResponse(CartModel cart) => state = AsyncValue.data(cart);
+
   Future<void> refreshCart() async {
     final token = ref.read(authTokenProvider);
     if (token == null || token.isEmpty) {

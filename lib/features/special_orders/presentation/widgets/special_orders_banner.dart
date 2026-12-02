@@ -63,7 +63,7 @@ class SpecialOrdersBanner extends ConsumerWidget {
         if (!isAvailable) return;
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => SpecialOrderCreateScreen(),
+            builder: (_) => const SpecialOrderCreateScreen(),
           ),
         );
       },
@@ -114,7 +114,6 @@ class SpecialOrdersBanner extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: context.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13.sp(context),
                     ),
                   ),
                   SizedBox(height: 2.h(context)),
@@ -126,7 +125,6 @@ class SpecialOrdersBanner extends ConsumerWidget {
                       color: isDark
                           ? AppColors.darkTextSecondary
                           : AppColors.lightTextSecondary,
-                      fontSize: 11.sp(context),
                     ),
                   ),
                 ],

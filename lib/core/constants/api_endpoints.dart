@@ -56,6 +56,8 @@ class ApiEndpoints {
   static const String productsBestSellers = '/products/best-sellers';
   static const String productsNewArrivals = '/products/new-arrivals';
   static String productById(String id) => '/products/$id';
+  static String productRecommendations(String id) =>
+      '/products/$id/recommendations';
   static String productReviews(String id) => '/products/$id/reviews';
   static String productReviewsSummary(String id) =>
       '/products/$id/reviews/summary';
@@ -96,6 +98,7 @@ class ApiEndpoints {
   static const String cart = '/cart';
   static const String cartItems = '/cart/items';
   static String cartItemById(String variantId) => '/cart/items/$variantId';
+  static const String cartRecommendations = '/cart/recommendations';
 
   // Devices
   static const String devices = '/devices';
@@ -112,9 +115,72 @@ class ApiEndpoints {
   // Special Orders Customer Endpoints
   static const String specialOrdersMy = '/special-orders/my';
   static String specialOrderMyById(String id) => '/special-orders/my/$id';
+  static String specialOrderMyCancel(String id) =>
+      '/special-orders/my/$id/cancel';
+  static String specialOrderMyAttachments(String id) =>
+      '/special-orders/my/$id/attachments';
+  static String specialOrderMyAttachmentById(
+    String requestId,
+    String attachmentId,
+  ) => '/special-orders/my/$requestId/attachments/$attachmentId';
+  static String specialOrderMyQuotation(String id) =>
+      '/special-orders/my/$id/quotation';
+  static String specialOrderMyQuotationCalculate(String id) =>
+      '/special-orders/my/$id/quotation/calculate';
+  static String specialOrderMyQuotationAccept(String id) =>
+      '/special-orders/my/$id/quotation/accept';
+  static String specialOrderMyQuotationReject(String id) =>
+      '/special-orders/my/$id/quotation/reject';
+  static String specialOrderMyQuotationImage(
+    String requestId,
+    String quotationId,
+    String itemId,
+  ) =>
+      '/special-orders/my/$requestId/quotation/$quotationId/items/$itemId/image';
+  static String specialOrderMyCheckout(String id) =>
+      '/special-orders/my/$id/checkout';
+  static String specialOrderMyCheckoutOptions(String id, {String? addressId}) {
+    if (addressId != null && addressId.isNotEmpty) {
+      return '/special-orders/my/$id/checkout/options?addressId=$addressId';
+    }
+    return '/special-orders/my/$id/checkout/options';
+  }
+
+  static String specialOrderMyCheckoutPreview(String id) =>
+      '/special-orders/my/$id/checkout/preview';
+  static String specialOrderMyCheckoutConfirm(String id) =>
+      '/special-orders/my/$id/checkout/confirm';
   static const String specialOrdersMyOrders = '/special-orders/my/orders';
   static String specialOrderMyOrderById(String id) =>
       '/special-orders/my/orders/$id';
   static String specialOrderMyOrderForRequest(String id) =>
       '/special-orders/my/$id/order';
+  static String specialOrderMyOrderPaymentDetails(String orderId) =>
+      '/special-orders/my/orders/$orderId/payment';
+  static String specialOrderMyOrderPaymentOptions(String orderId) =>
+      '/special-orders/my/orders/$orderId/payment/options';
+  static String specialOrderMyOrderPaymentAttempts(String orderId) =>
+      '/special-orders/my/orders/$orderId/payment/attempts';
+  static String specialOrderMyOrderPaymentAttempt(
+    String orderId,
+    String attemptId,
+  ) => '/special-orders/my/orders/$orderId/payment/attempts/$attemptId';
+  static String specialOrderMyOrderPaymentAttemptVerify(
+    String orderId,
+    String attemptId,
+  ) => '/special-orders/my/orders/$orderId/payment/attempts/$attemptId/verify';
+
+  // Promotions & Campaigns Customer Endpoints
+  static const String promotions = '/promotions';
+  static String promotionById(String id) => '/promotions/$id';
+  static const String homePromotions = '/promotions/home';
+  static const String campaigns = '/campaigns';
+  static String campaignById(String id) => '/campaigns/$id';
+  static String productPromotions(String productId, {String? variantId}) {
+    if (variantId != null && variantId.isNotEmpty) {
+      return '/products/$productId/promotions?variantId=$variantId';
+    }
+    return '/products/$productId/promotions';
+  }
+  static const String cartPromotions = '/cart/promotions';
 }

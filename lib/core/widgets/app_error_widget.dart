@@ -25,28 +25,32 @@ class AppErrorWidget extends ConsumerWidget {
     final currentLang = ref.watch(languageProvider);
     final strings = AppStrings(localizationAsync.value ?? {}, currentLang);
 
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w(context)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 48.sp(context), color: AppColors.badgeRed),
-            SizedBox(height: 12.h(context)),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium,
-            ),
-            if (onRetry != null) ...[
-              SizedBox(height: 16.h(context)),
-              ElevatedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: Text(retryText ?? strings.retry),
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.w(context)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 48.sp(context), color: AppColors.badgeRed),
+              SizedBox(height: 12.h(context)),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium,
               ),
+              if (onRetry != null) ...[
+                SizedBox(height: 16.h(context)),
+                ElevatedButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(retryText ?? strings.retry),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

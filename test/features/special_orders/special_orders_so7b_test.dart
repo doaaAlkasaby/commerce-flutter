@@ -12,6 +12,7 @@ import 'package:ecommerce/features/auth/presentation/providers/user_provider.dar
 import 'package:ecommerce/features/special_orders/data/special_orders_draft_storage.dart';
 import 'package:ecommerce/features/special_orders/data/special_orders_repository.dart';
 import 'package:ecommerce/features/special_orders/models/confirmed_special_order_model.dart';
+import 'package:ecommerce/features/special_orders/models/special_order_quotation_model.dart';
 import 'package:ecommerce/features/special_orders/models/special_order_request_model.dart';
 import 'package:ecommerce/features/special_orders/models/special_orders_pagination_model.dart';
 import 'package:ecommerce/features/special_orders/presentation/providers/special_orders_availability_provider.dart';
@@ -194,12 +195,18 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Ensure button is scrolled into view and tap Submit Request
+      // Fill all TextFormFields to pass validation
+      final textFormFields = find.byType(TextFormField);
+      for (int i = 0; i < textFormFields.evaluate().length; i++) {
+        final widget = tester.widget<TextFormField>(textFormFields.at(i));
+        if (widget.controller?.text.isEmpty ?? true) {
+          await tester.enterText(textFormFields.at(i), '96590001122');
+        }
+      }
+
       await tester.ensureVisible(find.text('Submit Request'));
       await tester.tap(find.text('Submit Request'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(SpecialOrderRequestDetailScreen), findsOneWidget);
       expect(find.text('Panadol Extra'), findsWidgets);
@@ -310,6 +317,7 @@ class _MockStorage implements CredentialStorage {
     _refresh = null;
     return true;
   }
+  Future<bool> clearInvalidatedMarker() async => true;
   @override
   Future<void> migrateLegacyCredentials(SharedPreferences prefs) async {}
 }
@@ -339,6 +347,9 @@ StorefrontModel _mockEnabledStorefront() {
 }
 
 class _MockSpecialOrdersRepository implements SpecialOrdersRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   @override
   Future<PaginatedSpecialOrdersModel<SpecialOrderRequestModel>> getMyRequests({
     int page = 1,
@@ -430,6 +441,81 @@ class _MockSpecialOrdersRepository implements SpecialOrdersRepository {
           specifications: '500mg',
         ),
       ],
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> cancelRequest(String requestId) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'CANCELLED',
+      createdAt: '2026-11-25 10:00',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> uploadAttachments({
+    required String requestId,
+    required List<MapEntry<String, dynamic>> files,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'NEW',
+      createdAt: '2026-11-25 10:00',
+    );
+  }
+
+  @override
+  Future<SpecialOrderQuotationModel?> getQuotationForRequest(String requestId) async => null;
+
+  @override
+  Future<QuotationCalculationResultModel> calculateQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    return const QuotationCalculationResultModel(
+      quotationId: 'q-1',
+      version: 1,
+      currency: 'KWD',
+      subtotal: '0.000',
+      taxAmount: '0.000',
+      sourcingFee: '0.000',
+      sourcingFeeTax: '0.000',
+      totalAmount: '0.000',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> acceptQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'ACCEPTED',
+      createdAt: '2026-11-25 10:00',
+    );
+  }
+
+  @override
+  Future<SpecialOrderRequestModel> rejectQuotation({
+    required String requestId,
+    required String quotationId,
+    required int version,
+    String? reason,
+  }) async {
+    return const SpecialOrderRequestModel(
+      id: 'req-101',
+      requestNumber: 'REQ-1001',
+      status: 'REJECTED',
+      createdAt: '2026-11-25 10:00',
     );
   }
 

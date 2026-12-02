@@ -62,10 +62,7 @@ class OrderHeaderArea extends ConsumerWidget {
             ],
           ),
           IconButton(
-            icon: Icon(
-              Icons.assignment_outlined,
-              size: 22.sp(context),
-            ),
+            icon: Icon(Icons.assignment_outlined, size: 22.sp(context)),
             tooltip: strings.mySpecialOrders,
             onPressed: () {
               Navigator.of(context).push(

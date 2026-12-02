@@ -38,8 +38,4 @@ fashion-customer@dev81.example.test	DevCustomer!2026	Luma
 independent-customer@dev81.example.test	DevCustomer!2026	Noura
 
 
-lib/features/tenant_selection/presentation/screens i need you to replace any isArabic ?  "": ""  to use the app translation and move english text to assets/lang/en.json and arabic text to assets/lang/ar.json . also any static string translate it and add its translation to en.json and ar.json . also text font sizes try to use direct font styles without customize its sizw or font . if font style not exist on lib/core/theme/app_typography.dart or lib/core/theme/text_theme_extension.dart add the font style here .
-
-
----
-we need to implement the same concepts on each screen i will send . to divide code into separate widgets . move widgets to widgets folder. if there is common widegets set it as a common widget. enhance code and if there is any dimension or radius is static make it scallable and if there is a string is static make it translated. now implement this on lib/features/orders/presentation/screens/orders_screen.dart
+enhance code and if there is any dimensions or radius are static make it scallable and if there is a string is static make it translated .i need you to replace any isArabic ?  "": ""  or currentLang == AppLanguage.ar  to use the app translation and move english text to assets/lang/en.json and arabic text to assets/lang/ar.json . also any static string translate it and add its translation to en.json and ar.json . also text font sizes try to use direct font styles without customize its size or font . if font style not exist on lib/core/theme/app_typography.dart or lib/core/theme/text_theme_extension.dart add the font style here . on lib/features/special_orders/presentationenhance code and if there is any dimension or radius is static make it scallable and if there is a string is static make it translated. now implement this on lib/features/orders/presentation/screens/orders_screen.dart
